@@ -1,0 +1,30 @@
+{
+  "name": "news-mvp-next-nest",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c auto \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:api": "npm run start:dev -w @news/api",
+    "dev:web": "npm run dev -w @news/web",
+    "build": "npm run build -w @news/api && npm run build -w @news/web",
+    "start": "concurrently -n API,WEB -c auto \"npm run start:api\" \"npm run start:web\"",
+    "start:api": "npm run start:prod -w @news/api",
+    "start:web": "npm run start -w @news/web",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "prisma:generate": "npm run prisma:generate -w @news/api",
+    "prisma:migrate": "npm run prisma:migrate -w @news/api",
+    "prisma:seed": "npm run prisma:seed -w @news/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20.9.0",
+    "npm": ">=10.0.0"
+  }
+}
