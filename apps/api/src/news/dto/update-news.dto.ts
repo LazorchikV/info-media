@@ -5,27 +5,46 @@ export class UpdateNewsDto {
   @IsOptional()
   @IsString()
   @MinLength(3)
-  @MaxLength(200)
-  title?: string;
+  @MaxLength(220)
+  titleUk?: string;
 
   @IsOptional()
   @IsString()
-  @MaxLength(500)
-  excerpt?: string;
+  @MaxLength(220)
+  titleEn?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(700)
+  excerptUk?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(700)
+  excerptEn?: string;
 
   @IsOptional()
   @IsString()
   @MinLength(10)
-  content?: string;
+  contentUk?: string;
 
   @IsOptional()
   @IsString()
-  @MaxLength(1000)
+  contentEn?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(1200)
   imageUrl?: string;
 
   @IsOptional()
   @IsString()
-  @MaxLength(80)
+  @MaxLength(1200)
+  videoUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
   category?: string;
 
   @IsOptional()

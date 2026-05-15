@@ -19,7 +19,8 @@ enum NewsStatus {
 
 enum ReportStatus {
   PENDING
-  REVIEWED
+  IN_PROGRESS
+  PROCESSED
   REJECTED
 }
 
@@ -36,21 +37,26 @@ model User {
 }
 
 model News {
-  id          String     @id @default(cuid())
-  slug        String     @unique
-  title       String
-  excerpt     String?
-  content     String
-  imageUrl    String?
-  category    String?
-  status      NewsStatus @default(DRAFT)
-  publishedAt DateTime?
-  authorId    String?
-  author      User?      @relation(fields: [authorId], references: [id], onDelete: SetNull)
-  fbPostId    String?
-  tgMessageId String?
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  id               String     @id @default(cuid())
+  slug             String     @unique
+  titleUk          String
+  titleEn          String?
+  excerptUk        String?
+  excerptEn        String?
+  contentUk        String     @db.Text
+  contentEn        String?    @db.Text
+  imageUrl         String?
+  videoUrl         String?
+  category         String?
+  status           NewsStatus @default(DRAFT)
+  publishedAt      DateTime?
+  authorId         String?
+  author           User?      @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  fbPostId         String?
+  tgMessageId      String?
+  instagramMediaId String?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
 
   @@index([status, publishedAt])
   @@index([category])
@@ -59,11 +65,14 @@ model News {
 model NewsReport {
   id           String       @id @default(cuid())
   title        String
-  description  String
+  description  String       @db.Text
+  mediaUrl     String?
   contactName  String?
   contactEmail String?
   contactPhone String?
   status       ReportStatus @default(PENDING)
+  adminNote    String?      @db.Text
+  processedAt  DateTime?
   userId       String?
   user         User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
   createdAt    DateTime     @default(now())

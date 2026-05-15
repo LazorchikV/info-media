@@ -1,7 +1,7 @@
-﻿services:
+services:
   postgres:
     image: postgres:16-alpine
-    container_name: news_mvp_postgres
+    container_name: info_media_postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: news
@@ -17,7 +17,59 @@
       timeout: 5s
       retries: 10
 
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: info_media_api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "postgresql://news:news@postgres:5432/news_mvp?schema=public"
+      JWT_SECRET: "change-this-to-a-long-random-secret"
+      JWT_EXPIRES_IN: "7d"
+      PORT: "4000"
+      CORS_ORIGIN: "http://localhost:3000"
+      FRONTEND_URL: "http://localhost:3000"
+      API_PUBLIC_URL: "http://localhost:4000"
+      UPLOADS_DIR: "uploads"
+      UPLOAD_MAX_MB: "25"
+      ADMIN_EMAIL: "admin@example.com"
+      ADMIN_PASSWORD: "admin12345"
+      ADMIN_NAME: "Адміністратор"
+      TELEGRAM_BOT_TOKEN: ""
+      TELEGRAM_CHANNEL_ID: ""
+      FACEBOOK_PAGE_ID: ""
+      FACEBOOK_PAGE_ACCESS_TOKEN: ""
+      INSTAGRAM_BUSINESS_ACCOUNT_ID: ""
+      INSTAGRAM_ACCESS_TOKEN: ""
+      META_GRAPH_VERSION: "v25.0"
+    ports:
+      - "4000:4000"
+    volumes:
+      - api_uploads:/app/apps/api/uploads
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: "http://localhost:4000"
+        NEXT_PUBLIC_SITE_URL: "http://localhost:3000"
+        INTERNAL_API_URL: "http://api:4000"
+    container_name: info_media_web
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      NEXT_PUBLIC_API_URL: "http://localhost:4000"
+      NEXT_PUBLIC_SITE_URL: "http://localhost:3000"
+      INTERNAL_API_URL: "http://api:4000"
+    ports:
+      - "3000:3000"
+
 volumes:
   postgres_data:
-
-
+  api_uploads:

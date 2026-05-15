@@ -1,8 +1,9 @@
-import { Body, Controller, Get, Inject, Post } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Param, Patch, Post } from '@nestjs/common';
 import { Role } from '@prisma/client';
 import { Public } from '../auth/decorators/public.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { CreateReportDto } from './dto/create-report.dto';
+import { UpdateReportDto } from './dto/update-report.dto';
 import { ReportsService } from './reports.service';
 
 @Controller('reports')
@@ -24,5 +25,10 @@ export class AdminReportsController {
   @Get()
   listAdmin() {
     return this.reports.listAdmin();
+  }
+
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() dto: UpdateReportDto) {
+    return this.reports.update(id, dto);
   }
 }

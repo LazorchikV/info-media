@@ -1,6 +1,7 @@
 export type Role = 'USER' | 'ADMIN';
 export type NewsStatus = 'DRAFT' | 'PUBLISHED';
-export type ReportStatus = 'PENDING' | 'REVIEWED' | 'REJECTED';
+export type ReportStatus = 'PENDING' | 'IN_PROGRESS' | 'PROCESSED' | 'REJECTED';
+export type Lang = 'uk' | 'en';
 
 export type User = {
   id: string;
@@ -13,15 +14,20 @@ export type User = {
 export type News = {
   id: string;
   slug: string;
-  title: string;
-  excerpt: string | null;
-  content: string;
+  titleUk: string;
+  titleEn: string | null;
+  excerptUk: string | null;
+  excerptEn: string | null;
+  contentUk: string;
+  contentEn: string | null;
   imageUrl: string | null;
+  videoUrl: string | null;
   category: string | null;
   status: NewsStatus;
   publishedAt: string | null;
   fbPostId: string | null;
   tgMessageId: string | null;
+  instagramMediaId: string | null;
   createdAt: string;
   updatedAt: string;
   author?: {
@@ -35,10 +41,13 @@ export type NewsReport = {
   id: string;
   title: string;
   description: string;
+  mediaUrl: string | null;
   contactName: string | null;
   contactEmail: string | null;
   contactPhone: string | null;
   status: ReportStatus;
+  adminNote: string | null;
+  processedAt: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -46,4 +55,12 @@ export type NewsReport = {
 export type AuthResponse = {
   token: string;
   user: User;
+};
+
+export type MediaUploadResponse = {
+  url: string;
+  relativeUrl: string;
+  contentType: string;
+  size: number;
+  fileName: string;
 };

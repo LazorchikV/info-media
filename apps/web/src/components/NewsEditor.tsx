@@ -1,25 +1,34 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { FormEvent, useEffect, useState } from 'react';
-import { apiFetch } from '../lib/api';
+import { ChangeEvent, FormEvent, useEffect, useState } from 'react';
+import { apiFetch, uploadMedia } from '../lib/api';
 import type { News, NewsStatus } from '../types';
+import { RichTextEditor } from './RichTextEditor';
 
 type NewsFormState = {
-  title: string;
-  excerpt: string;
+  titleUk: string;
+  titleEn: string;
+  excerptUk: string;
+  excerptEn: string;
   category: string;
   imageUrl: string;
-  content: string;
+  videoUrl: string;
+  contentUk: string;
+  contentEn: string;
   status: NewsStatus;
 };
 
 const emptyState: NewsFormState = {
-  title: '',
-  excerpt: '',
+  titleUk: '',
+  titleEn: '',
+  excerptUk: '',
+  excerptEn: '',
   category: '',
   imageUrl: '',
-  content: '',
+  videoUrl: '',
+  contentUk: '',
+  contentEn: '',
   status: 'DRAFT',
 };
 
@@ -28,6 +37,7 @@ export function NewsEditor({ id }: { id?: string }) {
   const [form, setForm] = useState<NewsFormState>(emptyState);
   const [loading, setLoading] = useState(Boolean(id));
   const [saving, setSaving] = useState(false);
+  const [uploadingField, setUploadingField] = useState<'imageUrl' | 'videoUrl' | null>(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -36,17 +46,39 @@ export function NewsEditor({ id }: { id?: string }) {
     apiFetch<News>(`/admin/news/${id}`)
       .then((news) => {
         setForm({
-          title: news.title,
-          excerpt: news.excerpt || '',
+          titleUk: news.titleUk,
+          titleEn: news.titleEn || '',
+          excerptUk: news.excerptUk || '',
+          excerptEn: news.excerptEn || '',
           category: news.category || '',
           imageUrl: news.imageUrl || '',
-          content: news.content,
+          videoUrl: news.videoUrl || '',
+          contentUk: news.contentUk,
+          contentEn: news.contentEn || '',
           status: news.status,
         });
       })
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false));
   }, [id]);
+
+  async function handleMediaUpload(event: ChangeEvent<HTMLInputElement>, field: 'imageUrl' | 'videoUrl') {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setError('');
+    setUploadingField(field);
+
+    try {
+      const result = await uploadMedia(file);
+      setForm((current) => ({ ...current, [field]: result.url }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Не вдалося завантажити файл');
+    } finally {
+      setUploadingField(null);
+      event.target.value = '';
+    }
+  }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -56,9 +88,13 @@ export function NewsEditor({ id }: { id?: string }) {
     try {
       const payload = {
         ...form,
-        excerpt: form.excerpt || undefined,
+        titleEn: form.titleEn || undefined,
+        excerptUk: form.excerptUk || undefined,
+        excerptEn: form.excerptEn || undefined,
         category: form.category || undefined,
         imageUrl: form.imageUrl || undefined,
+        videoUrl: form.videoUrl || undefined,
+        contentEn: form.contentEn || undefined,
       };
 
       if (id) {
@@ -87,27 +123,61 @@ export function NewsEditor({ id }: { id?: string }) {
   }
 
   return (
-    <form className="card form-card" onSubmit={onSubmit}>
+    <form className="card form-card wide-form" onSubmit={onSubmit}>
       {error && <p className="alert error">{error}</p>}
 
-      <label>
-        Заголовок
-        <input
-          value={form.title}
-          onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))}
-          required
-          minLength={3}
-        />
-      </label>
+      <div className="editor-section">
+        <h2>Українська версія</h2>
+        <label>
+          Заголовок українською
+          <input
+            value={form.titleUk}
+            onChange={(event) => setForm((current) => ({ ...current, titleUk: event.target.value }))}
+            required
+            minLength={3}
+          />
+        </label>
 
-      <label>
-        Короткий опис
-        <textarea
-          value={form.excerpt}
-          onChange={(event) => setForm((current) => ({ ...current, excerpt: event.target.value }))}
-          rows={3}
+        <label>
+          Короткий опис українською
+          <textarea
+            value={form.excerptUk}
+            onChange={(event) => setForm((current) => ({ ...current, excerptUk: event.target.value }))}
+            rows={3}
+          />
+        </label>
+
+        <RichTextEditor
+          label="Текст новини українською"
+          value={form.contentUk}
+          onChange={(value) => setForm((current) => ({ ...current, contentUk: value }))}
+          placeholder="Додайте основний текст новини..."
         />
-      </label>
+      </div>
+
+      <div className="editor-section muted-section">
+        <h2>English version</h2>
+        <label>
+          Title in English
+          <input value={form.titleEn} onChange={(event) => setForm((current) => ({ ...current, titleEn: event.target.value }))} />
+        </label>
+
+        <label>
+          Short description in English
+          <textarea
+            value={form.excerptEn}
+            onChange={(event) => setForm((current) => ({ ...current, excerptEn: event.target.value }))}
+            rows={3}
+          />
+        </label>
+
+        <RichTextEditor
+          label="Article text in English"
+          value={form.contentEn}
+          onChange={(value) => setForm((current) => ({ ...current, contentEn: value }))}
+          placeholder="Add English text or leave empty to use Ukrainian version..."
+        />
+      </div>
 
       <div className="grid two">
         <label>
@@ -124,23 +194,23 @@ export function NewsEditor({ id }: { id?: string }) {
         </label>
       </div>
 
-      <label>
-        URL зображення
-        <input value={form.imageUrl} onChange={(event) => setForm((current) => ({ ...current, imageUrl: event.target.value }))} />
-      </label>
+      <div className="grid two">
+        <label>
+          URL зображення
+          <input value={form.imageUrl} onChange={(event) => setForm((current) => ({ ...current, imageUrl: event.target.value }))} />
+          <input type="file" accept="image/*" onChange={(event) => handleMediaUpload(event, 'imageUrl')} />
+          {uploadingField === 'imageUrl' && <small>Завантаження зображення...</small>}
+        </label>
 
-      <label>
-        Текст новини
-        <textarea
-          value={form.content}
-          onChange={(event) => setForm((current) => ({ ...current, content: event.target.value }))}
-          rows={12}
-          required
-          minLength={10}
-        />
-      </label>
+        <label>
+          URL відео / YouTube / MP4
+          <input value={form.videoUrl} onChange={(event) => setForm((current) => ({ ...current, videoUrl: event.target.value }))} />
+          <input type="file" accept="video/mp4,video/webm,video/ogg" onChange={(event) => handleMediaUpload(event, 'videoUrl')} />
+          {uploadingField === 'videoUrl' && <small>Завантаження відео...</small>}
+        </label>
+      </div>
 
-      <button className="button" disabled={saving} type="submit">
+      <button className="button" disabled={saving || Boolean(uploadingField)} type="submit">
         {saving ? 'Збереження...' : 'Зберегти'}
       </button>
     </form>

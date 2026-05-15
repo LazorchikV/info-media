@@ -23,6 +23,9 @@ export function ShareButtons({ title, slug }: { title: string; slug: string }) {
       <a className="button secondary" href={`https://t.me/share/url?url=${encodedUrl}&text=${encodedTitle}`} target="_blank" rel="noreferrer">
         Telegram
       </a>
+      <a className="button secondary" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`} target="_blank" rel="noreferrer">
+        LinkedIn
+      </a>
       <button className="button secondary" type="button" onClick={copyLink}>
         {copied ? 'Скопійовано' : 'Копіювати посилання'}
       </button>

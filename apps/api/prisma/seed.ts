@@ -4,22 +4,20 @@ import * as bcrypt from 'bcryptjs';
 const prisma = new PrismaClient();
 
 async function main() {
-  const adminEmail = process.env.ADMIN_EMAIL || 'admin@example.com';
-  const adminPassword = process.env.ADMIN_PASSWORD || 'admin12345';
-  const adminName = process.env.ADMIN_NAME || 'Адміністратор';
-
-  const passwordHash = await bcrypt.hash(adminPassword, 10);
+  const email = (process.env.ADMIN_EMAIL || 'admin@example.com').toLowerCase().trim();
+  const password = process.env.ADMIN_PASSWORD || 'admin12345';
+  const name = process.env.ADMIN_NAME || 'Адміністратор';
+  const passwordHash = await bcrypt.hash(password, 10);
 
   const admin = await prisma.user.upsert({
-    where: { email: adminEmail },
+    where: { email },
     update: {
-      name: adminName,
+      name,
       role: Role.ADMIN,
-      passwordHash,
     },
     create: {
-      email: adminEmail,
-      name: adminName,
+      email,
+      name,
       role: Role.ADMIN,
       passwordHash,
     },
@@ -31,32 +29,40 @@ async function main() {
     await prisma.news.createMany({
       data: [
         {
-          slug: 'persha-novyna-mvp',
-          title: 'Перша новина MVP',
-          excerpt: 'Це демонстраційна новина для перевірки роботи сайту.',
-          content:
-            'Це перша демонстраційна новина. В адмінці можна створювати, редагувати, публікувати новини та відправляти їх у Telegram/Facebook після налаштування інтеграцій.',
-          category: 'Суспільство',
+          slug: 'yevhen-info-media-start',
+          titleUk: 'Євген Інфо Медіа запускає онлайн-видання',
+          titleEn: 'Yevhen Info Media launches an online media outlet',
+          excerptUk: 'Перший тестовий матеріал для перевірки української та англійської версій сайту.',
+          excerptEn: 'The first test article for checking Ukrainian and English website versions.',
+          contentUk:
+            '<p><strong>Євген Інфо Медіа</strong> — онлайн-видання для оперативної публікації новин, повідомлень від читачів та поширення матеріалів у соціальних мережах.</p><p>Адміністратор може редагувати текст, додавати медіа та публікувати матеріали.</p>',
+          contentEn:
+            '<p><strong>Yevhen Info Media</strong> is an online media outlet for publishing news, reader reports and sharing materials across social networks.</p><p>The administrator can edit rich text, add media and publish articles.</p>',
+          category: 'Анонси',
           status: NewsStatus.PUBLISHED,
           publishedAt: new Date(),
           authorId: admin.id,
         },
         {
-          slug: 'yak-povidomyty-novynu',
-          title: 'Як повідомити новину редакції',
-          excerpt: 'На сайті доступна форма для повідомлення новин редакції.',
-          content:
-            'Користувач може залишити тему, опис події та контактні дані. Адміністратор побачить заявку в адмін-панелі та зможе взяти її в роботу.',
+          slug: 'reader-news-reporting',
+          titleUk: 'Читачі можуть повідомляти новини редакції',
+          titleEn: 'Readers can report news to the newsroom',
+          excerptUk: 'Форма “Повідомити новину” зберігає заявки в адмін-панелі та дозволяє відмічати статус обробки.',
+          excerptEn: 'The “Report news” form stores submissions in the admin panel and allows processing status tracking.',
+          contentUk:
+            '<p>Відвідувач сайту може надіслати тему, опис події, контактні дані та посилання на медіа. Редакція бачить заявку в адмін-панелі.</p>',
+          contentEn:
+            '<p>A website visitor can submit a topic, event description, contact details and a media link. The newsroom can review the submission in the admin panel.</p>',
           category: 'Редакція',
           status: NewsStatus.PUBLISHED,
-          publishedAt: new Date(),
+          publishedAt: new Date(Date.now() - 1000 * 60 * 60 * 24),
           authorId: admin.id,
         },
       ],
     });
   }
 
-  console.log(`Seed complete. Admin: ${adminEmail} / ${adminPassword}`);
+  console.log(`Seed completed. Admin: ${email} / ${password}`);
 }
 
 main()

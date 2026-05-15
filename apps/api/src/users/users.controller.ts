@@ -1,8 +1,10 @@
-import { Body, Controller, Get, Inject, Patch } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Param, Patch, Post } from '@nestjs/common';
 import { Role } from '@prisma/client';
 import { AuthUser, CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
+import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
 import { UsersService } from './users.service';
 
 @Controller()
@@ -18,5 +20,17 @@ export class UsersController {
   @Get('admin/users')
   listUsers() {
     return this.users.listUsers();
+  }
+
+  @Roles(Role.ADMIN)
+  @Post('admin/users')
+  createUser(@Body() dto: CreateUserDto) {
+    return this.users.createUser(dto);
+  }
+
+  @Roles(Role.ADMIN)
+  @Patch('admin/users/:id')
+  updateUser(@Param('id') id: string, @Body() dto: UpdateUserDto) {
+    return this.users.updateUser(id, dto);
   }
 }

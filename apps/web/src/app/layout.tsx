@@ -3,8 +3,8 @@ import { Navbar } from '../components/Navbar';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Новинний MVP',
-  description: 'MVP новинного сайту на Next.js + NestJS',
+  title: 'Євген Інфо Медіа',
+  description: 'Українське онлайн-видання з новинами, повідомленнями читачів та соціальними публікаціями',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

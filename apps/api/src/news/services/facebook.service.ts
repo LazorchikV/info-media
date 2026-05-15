@@ -1,6 +1,7 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { News } from '@prisma/client';
+import { getPrimaryExcerpt, getPrimaryTitle, getPublicNewsUrl } from './social.utils';
 
 @Injectable()
 export class FacebookService {
@@ -16,9 +17,9 @@ export class FacebookService {
     }
 
     const siteUrl = this.config.get<string>('FRONTEND_URL') || 'http://localhost:3000';
-    const newsUrl = `${siteUrl}/news/${encodeURIComponent(news.slug)}`;
+    const newsUrl = getPublicNewsUrl(siteUrl, news);
     const endpoint = `https://graph.facebook.com/${graphVersion}/${pageId}/feed`;
-    const message = [news.title, news.excerpt].filter(Boolean).join('\n\n');
+    const message = [getPrimaryTitle(news), getPrimaryExcerpt(news)].filter(Boolean).join('\n\n');
 
     const response = await fetch(endpoint, {
       method: 'POST',

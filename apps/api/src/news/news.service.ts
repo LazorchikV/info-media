@@ -4,6 +4,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateNewsDto } from './dto/create-news.dto';
 import { UpdateNewsDto } from './dto/update-news.dto';
 import { FacebookService } from './services/facebook.service';
+import { InstagramService } from './services/instagram.service';
 import { TelegramService } from './services/telegram.service';
 
 @Injectable()
@@ -12,6 +13,7 @@ export class NewsService {
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(TelegramService) private readonly telegram: TelegramService,
     @Inject(FacebookService) private readonly facebook: FacebookService,
+    @Inject(InstagramService) private readonly instagram: InstagramService,
   ) {}
 
   async listPublished() {
@@ -72,17 +74,21 @@ export class NewsService {
   }
 
   async create(dto: CreateNewsDto, authorId: string) {
-    const slug = await this.createUniqueSlug(dto.title);
+    const slug = await this.createUniqueSlug(dto.titleUk || dto.titleEn || `news-${Date.now()}`);
     const status = dto.status || NewsStatus.DRAFT;
 
     return this.prisma.news.create({
       data: {
         slug,
-        title: dto.title.trim(),
-        excerpt: dto.excerpt?.trim() || null,
-        content: dto.content.trim(),
-        imageUrl: dto.imageUrl?.trim() || null,
-        category: dto.category?.trim() || null,
+        titleUk: dto.titleUk.trim(),
+        titleEn: this.nullableTrim(dto.titleEn),
+        excerptUk: this.nullableTrim(dto.excerptUk),
+        excerptEn: this.nullableTrim(dto.excerptEn),
+        contentUk: dto.contentUk.trim(),
+        contentEn: this.nullableTrim(dto.contentEn),
+        imageUrl: this.nullableTrim(dto.imageUrl),
+        videoUrl: this.nullableTrim(dto.videoUrl),
+        category: this.nullableTrim(dto.category),
         status,
         publishedAt: status === NewsStatus.PUBLISHED ? new Date() : null,
         authorId,
@@ -95,24 +101,40 @@ export class NewsService {
 
     const data: Prisma.NewsUpdateInput = {};
 
-    if (dto.title !== undefined) {
-      data.title = dto.title.trim();
+    if (dto.titleUk !== undefined) {
+      data.titleUk = dto.titleUk.trim();
     }
 
-    if (dto.excerpt !== undefined) {
-      data.excerpt = dto.excerpt.trim() || null;
+    if (dto.titleEn !== undefined) {
+      data.titleEn = this.nullableTrim(dto.titleEn);
     }
 
-    if (dto.content !== undefined) {
-      data.content = dto.content.trim();
+    if (dto.excerptUk !== undefined) {
+      data.excerptUk = this.nullableTrim(dto.excerptUk);
+    }
+
+    if (dto.excerptEn !== undefined) {
+      data.excerptEn = this.nullableTrim(dto.excerptEn);
+    }
+
+    if (dto.contentUk !== undefined) {
+      data.contentUk = dto.contentUk.trim();
+    }
+
+    if (dto.contentEn !== undefined) {
+      data.contentEn = this.nullableTrim(dto.contentEn);
     }
 
     if (dto.imageUrl !== undefined) {
-      data.imageUrl = dto.imageUrl.trim() || null;
+      data.imageUrl = this.nullableTrim(dto.imageUrl);
+    }
+
+    if (dto.videoUrl !== undefined) {
+      data.videoUrl = this.nullableTrim(dto.videoUrl);
     }
 
     if (dto.category !== undefined) {
-      data.category = dto.category.trim() || null;
+      data.category = this.nullableTrim(dto.category);
     }
 
     if (dto.status !== undefined) {
@@ -183,12 +205,36 @@ export class NewsService {
     return result;
   }
 
+  async postToInstagram(id: string) {
+    const news = await this.findAdminById(id);
+
+    if (news.status !== NewsStatus.PUBLISHED) {
+      throw new BadRequestException('Спочатку опублікуйте новину');
+    }
+
+    const result = await this.instagram.postNews(news);
+
+    await this.prisma.news.update({
+      where: { id },
+      data: {
+        instagramMediaId: String(result.id ?? result.media_id ?? ''),
+      },
+    });
+
+    return result;
+  }
+
   private async ensureExists(id: string) {
     const exists = await this.prisma.news.findUnique({ where: { id }, select: { id: true } });
 
     if (!exists) {
       throw new NotFoundException('Новину не знайдено');
     }
+  }
+
+  private nullableTrim(value?: string) {
+    const trimmed = value?.trim();
+    return trimmed || null;
   }
 
   private async createUniqueSlug(title: string) {
@@ -242,13 +288,13 @@ export class NewsService {
     };
 
     return value
-        .toLowerCase()
-        .split('')
-        .map((char) => translitMap[char] ?? char)
-        .join('')
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '')
-        .replace(/-{2,}/g, '-')
-        .slice(0, 80);
+      .toLowerCase()
+      .split('')
+      .map((char) => translitMap[char] ?? char)
+      .join('')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .replace(/-{2,}/g, '-')
+      .slice(0, 80);
   }
 }

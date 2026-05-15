@@ -8,8 +8,13 @@ export class CreateReportDto {
 
   @IsString()
   @MinLength(10)
-  @MaxLength(4000)
+  @MaxLength(5000)
   description!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(1200)
+  mediaUrl?: string;
 
   @IsOptional()
   @IsString()

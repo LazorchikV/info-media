@@ -6,6 +6,7 @@ import { apiFetch } from '../../lib/api';
 type ReportForm = {
   title: string;
   description: string;
+  mediaUrl: string;
   contactName: string;
   contactEmail: string;
   contactPhone: string;
@@ -14,6 +15,7 @@ type ReportForm = {
 const initialForm: ReportForm = {
   title: '',
   description: '',
+  mediaUrl: '',
   contactName: '',
   contactEmail: '',
   contactPhone: '',
@@ -37,13 +39,14 @@ export default function ReportPage() {
         body: JSON.stringify({
           title: form.title,
           description: form.description,
+          mediaUrl: form.mediaUrl || undefined,
           contactName: form.contactName || undefined,
           contactEmail: form.contactEmail || undefined,
           contactPhone: form.contactPhone || undefined,
         }),
       });
       setForm(initialForm);
-      setMessage('Дякуємо! Повідомлення передано редакції.');
+      setMessage('Дякуємо! Повідомлення передано редакції. Його можна буде обробити в адмін-панелі.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Не вдалося надіслати повідомлення');
     } finally {
@@ -54,7 +57,7 @@ export default function ReportPage() {
   return (
     <div className="container page">
       <h1 className="page-title">Повідомити новину</h1>
-      <p className="lead">Опишіть подію, а редакція перегляне заявку в адмін-панелі.</p>
+      <p className="lead">Опишіть подію, додайте контакти та, за потреби, посилання на фото або відео.</p>
 
       <form className="card form-card" onSubmit={onSubmit}>
         {message && <p className="alert success">{message}</p>}
@@ -74,6 +77,11 @@ export default function ReportPage() {
             minLength={10}
             rows={7}
           />
+        </label>
+
+        <label>
+          Посилання на фото/відео, якщо є
+          <input value={form.mediaUrl} onChange={(event) => setForm((current) => ({ ...current, mediaUrl: event.target.value }))} />
         </label>
 
         <div className="grid two">

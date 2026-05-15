@@ -16,18 +16,22 @@ export default async function HomePage() {
 
   return (
     <div className="container page">
-      <section className="hero">
+      <section className="hero hero-flag">
+        <div className="hero-logo-wrap">
+          <img src="/images/yevhen-info-media-logo.jpg" alt="Євген Інфо Медіа" className="hero-logo" />
+        </div>
         <span className="pill">Онлайн-видання</span>
-        <h1>Простий новинний сайт з адмінкою</h1>
+        <h1>Євген Інфо Медіа</h1>
         <p>
-          MVP для публікації новин, збору повідомлень від читачів, профілю користувача та базових інтеграцій із Telegram/Facebook.
+          Новинний сайт з українською та англійською версією, адмін-панеллю, формою “Повідомити новину”,
+          медіаматеріалами та публікаціями у Telegram, Facebook та Instagram.
         </p>
         <div className="actions-row">
           <Link href="/report" className="button">
             Повідомити новину
           </Link>
-          <Link href="/admin" className="button secondary">
-            Адмінка
+          <Link href="/en" className="button secondary">
+            English version
           </Link>
         </div>
       </section>
@@ -35,7 +39,7 @@ export default async function HomePage() {
       {news.length > 0 ? (
         <section className="news-grid">
           {news.map((item) => (
-            <NewsCard key={item.id} news={item} />
+            <NewsCard key={item.id} news={item} lang="uk" />
           ))}
         </section>
       ) : (

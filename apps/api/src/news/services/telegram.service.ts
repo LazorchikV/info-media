@@ -1,6 +1,7 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { News } from '@prisma/client';
+import { getPrimaryExcerpt, getPrimaryTitle, getPublicNewsUrl } from './social.utils';
 
 @Injectable()
 export class TelegramService {
@@ -15,8 +16,8 @@ export class TelegramService {
     }
 
     const siteUrl = this.config.get<string>('FRONTEND_URL') || 'http://localhost:3000';
-    const newsUrl = `${siteUrl}/news/${encodeURIComponent(news.slug)}`;
-    const text = [news.title, news.excerpt, newsUrl].filter(Boolean).join('\n\n');
+    const newsUrl = getPublicNewsUrl(siteUrl, news);
+    const text = [getPrimaryTitle(news), getPrimaryExcerpt(news), newsUrl].filter(Boolean).join('\n\n');
 
     const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST',

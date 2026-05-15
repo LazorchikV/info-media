@@ -14,11 +14,14 @@
     "start": "concurrently -n API,WEB -c auto \"npm run start:api\" \"npm run start:web\"",
     "start:api": "npm run start:prod -w @news/api",
     "start:web": "npm run start -w @news/web",
-    "db:up": "docker compose up -d",
+    "db:up": "docker compose up -d postgres",
     "db:down": "docker compose down",
     "prisma:generate": "npm run prisma:generate -w @news/api",
     "prisma:migrate": "npm run prisma:migrate -w @news/api",
-    "prisma:seed": "npm run prisma:seed -w @news/api"
+    "prisma:seed": "npm run prisma:seed -w @news/api",
+    "docker:up": "docker compose up --build -d",
+    "docker:down": "docker compose down",
+    "db:push": "npm run db:push -w @news/api"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"
