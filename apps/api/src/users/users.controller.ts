@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Inject, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Inject, Param, Patch, Post, Query } from '@nestjs/common';
 import { Role } from '@prisma/client';
 import { AuthUser, CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
@@ -18,8 +18,8 @@ export class UsersController {
 
   @Roles(Role.ADMIN)
   @Get('admin/users')
-  listUsers() {
-    return this.users.listUsers();
+  listUsers(@Query('page') page?: string, @Query('limit') limit?: string) {
+    return this.users.listUsers(page, limit);
   }
 
   @Roles(Role.ADMIN)
@@ -32,5 +32,11 @@ export class UsersController {
   @Patch('admin/users/:id')
   updateUser(@Param('id') id: string, @Body() dto: UpdateUserDto) {
     return this.users.updateUser(id, dto);
+  }
+
+  @Roles(Role.ADMIN)
+  @Delete('admin/users/:id')
+  removeUser(@Param('id') id: string, @CurrentUser() user: AuthUser) {
+    return this.users.removeUser(id, user.id);
   }
 }

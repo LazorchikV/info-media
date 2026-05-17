@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { AdminGuard } from '../../../components/AdminGuard';
 import { apiFetch } from '../../../lib/api';
-import type { Role, User } from '../../../types';
+import type { PaginatedUsersResponse, Role, User } from '../../../types';
 
 type UserForm = {
   email: string;
@@ -19,21 +19,31 @@ const emptyForm: UserForm = {
   role: 'USER',
 };
 
+const PAGE_SIZE_OPTIONS = [25, 50, 100] as const;
+
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<User[]>([]);
   const [form, setForm] = useState<UserForm>(emptyForm);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
-  async function load() {
+  async function load(nextPage = page, nextPageSize = pageSize) {
     setLoading(true);
     setError('');
 
     try {
-      const data = await apiFetch<User[]>('/admin/users');
-      setUsers(data);
+      const data = await apiFetch<PaginatedUsersResponse>(`/admin/users?page=${nextPage}&limit=${nextPageSize}`);
+      setUsers(data.items);
+      setPage(data.page);
+      setPageSize(data.limit);
+      setTotal(data.total);
+      setTotalPages(data.totalPages);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Не вдалося завантажити користувачів');
     } finally {
@@ -43,7 +53,7 @@ export default function AdminUsersPage() {
 
   useEffect(() => {
     load();
-  }, []);
+  }, [page, pageSize]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -63,7 +73,8 @@ export default function AdminUsersPage() {
       });
       setForm(emptyForm);
       setMessage('Користувача створено');
-      await load();
+      setPage(1);
+      await load(1, pageSize);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Не вдалося створити користувача');
     } finally {
@@ -84,6 +95,21 @@ export default function AdminUsersPage() {
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Не вдалося оновити роль');
+    }
+  }
+
+  async function removeUser(id: string) {
+    if (!window.confirm('Видалити користувача?')) return;
+
+    setMessage('');
+    setError('');
+
+    try {
+      await apiFetch(`/admin/users/${id}`, { method: 'DELETE' });
+      setMessage('Користувача видалено');
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Не вдалося видалити користувача');
     }
   }
 
@@ -130,6 +156,36 @@ export default function AdminUsersPage() {
           <p>Завантаження...</p>
         ) : (
           <div className="card table-card users-table">
+            <div className="pagination-bar">
+              <div className="pagination-info">
+                {total > 0 ? `Сторінка ${page} з ${totalPages}. Усього: ${total}` : 'Користувачів немає'}
+              </div>
+              <div className="pagination-actions">
+                <label className="pagination-size">
+                  На сторінці
+                  <select
+                    className="toolbar-select"
+                    value={pageSize}
+                    onChange={(event) => {
+                      setPage(1);
+                      setPageSize(Number(event.target.value));
+                    }}
+                  >
+                    {PAGE_SIZE_OPTIONS.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button className="button secondary small" type="button" disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>
+                  Назад
+                </button>
+                <button className="button secondary small" type="button" disabled={page >= totalPages} onClick={() => setPage((current) => Math.min(totalPages, current + 1))}>
+                  Вперед
+                </button>
+              </div>
+            </div>
             <table>
               <thead>
                 <tr>
@@ -137,6 +193,7 @@ export default function AdminUsersPage() {
                   <th>Ім’я</th>
                   <th>Роль</th>
                   <th>Створено</th>
+                  <th>Дії</th>
                 </tr>
               </thead>
               <tbody>
@@ -151,6 +208,11 @@ export default function AdminUsersPage() {
                       </select>
                     </td>
                     <td>{new Date(user.createdAt).toLocaleString('uk-UA')}</td>
+                    <td>
+                      <button className="button danger small" type="button" onClick={() => removeUser(user.id)}>
+                        Видалити
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>

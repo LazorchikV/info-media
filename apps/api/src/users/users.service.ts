@@ -21,9 +21,17 @@ export class UsersService {
     return this.safeUser(user);
   }
 
-  async listUsers() {
+  async listUsers(pageParam?: string, limitParam?: string) {
+    const limit = this.normalizePageSize(limitParam);
+    const requestedPage = Math.max(1, Number.parseInt(pageParam || '1', 10) || 1);
+    const total = await this.prisma.user.count();
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const page = Math.min(requestedPage, totalPages);
+
     const users = await this.prisma.user.findMany({
       orderBy: { createdAt: 'desc' },
+      skip: (page - 1) * limit,
+      take: limit,
       select: {
         id: true,
         email: true,
@@ -33,7 +41,13 @@ export class UsersService {
       },
     });
 
-    return users;
+    return {
+      items: users,
+      total,
+      page,
+      limit,
+      totalPages,
+    };
   }
 
   async createUser(dto: CreateUserDto) {
@@ -75,6 +89,22 @@ export class UsersService {
     return this.safeUser(user);
   }
 
+  async removeUser(id: string, currentUserId: string) {
+    if (id === currentUserId) {
+      throw new BadRequestException('Не можна видалити власний обліковий запис');
+    }
+
+    const existing = await this.prisma.user.findUnique({ where: { id }, select: { id: true } });
+
+    if (!existing) {
+      throw new NotFoundException('Користувача не знайдено');
+    }
+
+    await this.prisma.user.delete({ where: { id } });
+
+    return { ok: true };
+  }
+
   private safeUser(user: { id: string; email: string; name: string | null; role: Role; createdAt: Date }) {
     return {
       id: user.id,
@@ -83,5 +113,10 @@ export class UsersService {
       role: user.role,
       createdAt: user.createdAt,
     };
+  }
+
+  private normalizePageSize(value?: string) {
+    const parsed = Number.parseInt(value || '', 10);
+    return [25, 50, 100].includes(parsed) ? parsed : 25;
   }
 }

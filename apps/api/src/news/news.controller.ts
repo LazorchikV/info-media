@@ -18,6 +18,12 @@ export class NewsController {
   }
 
   @Public()
+  @Get('categories')
+  listCategories() {
+    return this.news.listPublishedCategories();
+  }
+
+  @Public()
   @Get(':slug')
   findBySlug(@Param('slug') slug: string) {
     return this.news.findPublishedBySlug(slug);

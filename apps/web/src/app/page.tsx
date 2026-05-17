@@ -1,7 +1,7 @@
 import Link from 'next/link';
-import { NewsCard } from '../components/NewsCard';
+import { NewsListWithCategoryFilter } from '../components/NewsListWithCategoryFilter';
 import { publicFetch } from '../lib/api';
-import type { News } from '../types';
+import type { News, NewsCategory } from '../types';
 
 async function getNews() {
   try {
@@ -11,8 +11,16 @@ async function getNews() {
   }
 }
 
+async function getCategories() {
+  try {
+    return await publicFetch<NewsCategory[]>('/news/categories');
+  } catch {
+    return [];
+  }
+}
+
 export default async function HomePage() {
-  const news = await getNews();
+  const [news, categories] = await Promise.all([getNews(), getCategories()]);
 
   return (
     <div className="container page">
@@ -37,11 +45,7 @@ export default async function HomePage() {
       </section>
 
       {news.length > 0 ? (
-        <section className="news-grid">
-          {news.map((item) => (
-            <NewsCard key={item.id} news={item} lang="uk" />
-          ))}
-        </section>
+        <NewsListWithCategoryFilter news={news} categories={categories} lang="uk" />
       ) : (
         <div className="card empty-state">Новин поки немає або API не запущений.</div>
       )}

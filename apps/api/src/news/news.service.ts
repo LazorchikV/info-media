@@ -28,6 +28,22 @@ export class NewsService {
     });
   }
 
+  async listPublishedCategories() {
+    const categories = await this.prisma.news.findMany({
+      where: {
+        status: NewsStatus.PUBLISHED,
+        category: { not: null },
+      },
+      select: { category: true },
+      distinct: ['category'],
+      orderBy: { category: 'asc' },
+    });
+
+    return categories
+      .map((item) => item.category)
+      .filter((category): category is string => Boolean(category));
+  }
+
   async findPublishedBySlug(slug: string) {
     const news = await this.prisma.news.findFirst({
       where: { slug, status: NewsStatus.PUBLISHED },

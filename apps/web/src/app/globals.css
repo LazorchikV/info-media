@@ -184,6 +184,56 @@ select {
   gap: 22px;
 }
 
+.categories-bar {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.categories-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.categories-bar h2 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.categories-list {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.category-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  border: 1px solid rgba(0, 87, 184, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--primary-dark);
+  padding: 8px 13px;
+  font-weight: 800;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+  cursor: pointer;
+}
+
+.category-chip:hover {
+  background: #f8fafc;
+}
+
+.category-chip.active {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  border-color: transparent;
+  color: white;
+}
+
 .news-card {
   overflow: hidden;
   display: flex;
@@ -360,6 +410,41 @@ iframe.article-video {
   gap: 18px;
   max-width: 760px;
   margin-bottom: 24px;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: var(--border);
+}
+
+.auth-provider {
+  min-height: 44px;
+}
+
+.auth-provider-button {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.auth-provider-button.is-loading {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.auth-provider-note {
+  margin: 0;
+  color: var(--muted);
 }
 
 .wide-form {
@@ -593,6 +678,33 @@ small {
 
 .users-table {
   margin-top: 24px;
+}
+
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.pagination-info {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.pagination-actions,
+.pagination-size {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pagination-size {
+  color: var(--muted);
+  font-weight: 800;
 }
 
 @media (max-width: 760px) {

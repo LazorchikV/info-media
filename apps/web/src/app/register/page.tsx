@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useState } from 'react';
+import { GoogleSignInButton } from '../../components/GoogleSignInButton';
 import { apiFetch } from '../../lib/api';
 import { saveAuth } from '../../lib/auth';
 import type { AuthResponse } from '../../types';
@@ -59,6 +60,9 @@ export default function RegisterPage() {
         <button className="button" disabled={loading} type="submit">
           {loading ? 'Створення...' : 'Створити акаунт'}
         </button>
+
+        <div className="auth-divider">або</div>
+        <GoogleSignInButton mode="register" onError={setError} />
 
         <p>
           Вже є акаунт? <Link href="/login">Увійти</Link>

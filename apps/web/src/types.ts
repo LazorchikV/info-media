@@ -2,6 +2,7 @@ export type Role = 'USER' | 'ADMIN';
 export type NewsStatus = 'DRAFT' | 'PUBLISHED';
 export type ReportStatus = 'PENDING' | 'IN_PROGRESS' | 'PROCESSED' | 'REJECTED';
 export type Lang = 'uk' | 'en';
+export type NewsCategory = string;
 
 export type User = {
   id: string;
@@ -9,6 +10,14 @@ export type User = {
   name: string | null;
   role: Role;
   createdAt: string;
+};
+
+export type PaginatedUsersResponse = {
+  items: User[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
 };
 
 export type News = {
