@@ -429,11 +429,14 @@ iframe.article-video {
 }
 
 .auth-provider {
+  display: flex;
+  justify-content: center;
   min-height: 44px;
 }
 
 .auth-provider-button {
   display: inline-flex;
+  justify-content: center;
   max-width: 100%;
 }
 
