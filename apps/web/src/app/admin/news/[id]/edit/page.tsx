@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { AdminGuard } from '../../../../../components/AdminGuard';
+import { AdminShell } from '../../../../../components/AdminShell';
 import { NewsEditor } from '../../../../../components/NewsEditor';
 
 export default async function EditNewsPage({ params }: { params: Promise<{ id: string }> }) {
@@ -7,13 +8,17 @@ export default async function EditNewsPage({ params }: { params: Promise<{ id: s
 
   return (
     <AdminGuard>
-      <div className="container page">
-        <Link href="/admin/news" className="button secondary">
-          ← Назад
-        </Link>
-        <h1 className="page-title">Редагувати новину</h1>
+      <AdminShell
+        title="Редагувати новину"
+        description="Оновлення тексту, медіа, статусу та мовних версій матеріалу."
+        action={
+          <Link href="/admin/news" className="button secondary">
+            ← Назад
+          </Link>
+        }
+      >
         <NewsEditor id={id} />
-      </div>
+      </AdminShell>
     </AdminGuard>
   );
 }

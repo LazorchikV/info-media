@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { AdminGuard } from '../../../components/AdminGuard';
+import { AdminShell } from '../../../components/AdminShell';
 import { apiFetch } from '../../../lib/api';
 import { getStatusLabel } from '../../../lib/news-i18n';
 import type { News } from '../../../types';
@@ -59,16 +60,15 @@ export default function AdminNewsPage() {
 
   return (
     <AdminGuard>
-      <div className="container page">
-        <div className="actions-row page-actions">
-          <div>
-            <h1 className="page-title">Новини</h1>
-            <p className="lead">Створюй матеріали, редагуй дві мовні версії та публікуй у соцмережі.</p>
-          </div>
+      <AdminShell
+        title="Новини"
+        description="Створюй матеріали, редагуй дві мовні версії та публікуй у соцмережі."
+        action={
           <Link href="/admin/news/new" className="button">
             Додати новину
           </Link>
-        </div>
+        }
+      >
 
         {message && <p className="alert success">{message}</p>}
         {error && <p className="alert error">{error}</p>}
@@ -145,7 +145,8 @@ export default function AdminNewsPage() {
             {items.length === 0 && <div className="empty-state">Новин ще немає.</div>}
           </div>
         )}
-      </div>
+      </AdminShell>
     </AdminGuard>
   );
 }
+

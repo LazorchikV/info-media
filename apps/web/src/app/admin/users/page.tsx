@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from 'react';
 import { AdminGuard } from '../../../components/AdminGuard';
+import { AdminShell } from '../../../components/AdminShell';
 import { apiFetch } from '../../../lib/api';
 import type { PaginatedUsersResponse, Role, User } from '../../../types';
 
@@ -115,10 +116,7 @@ export default function AdminUsersPage() {
 
   return (
     <AdminGuard>
-      <div className="container page">
-        <h1 className="page-title">Користувачі</h1>
-        <p className="lead">Адміністратор може створити нового користувача або нового адміністратора.</p>
-
+      <AdminShell title="Користувачі" description="Адміністратор може створити нового користувача або нового адміністратора.">
         {message && <p className="alert success">{message}</p>}
         {error && <p className="alert error">{error}</p>}
 
@@ -220,7 +218,8 @@ export default function AdminUsersPage() {
             {users.length === 0 && <div className="empty-state">Користувачів ще немає.</div>}
           </div>
         )}
-      </div>
+      </AdminShell>
     </AdminGuard>
   );
 }
+

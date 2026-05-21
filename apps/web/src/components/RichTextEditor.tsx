@@ -1,5 +1,6 @@
 'use client';
 
+import { Mark, mergeAttributes } from '@tiptap/core';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
@@ -13,6 +14,25 @@ type Props = {
   onChange: (value: string) => void;
   placeholder?: string;
 };
+
+
+const UnderlineMark = Mark.create({
+  name: 'underline',
+
+  parseHTML() {
+    return [
+      { tag: 'u' },
+      {
+        style: 'text-decoration',
+        getAttrs: (value) => (typeof value === 'string' && value.includes('underline') ? {} : false),
+      },
+    ];
+  },
+
+  renderHTML({ HTMLAttributes }) {
+    return ['u', mergeAttributes(HTMLAttributes), 0];
+  },
+});
 
 const fontSizes = [
   { label: 'Розмір', value: '' },
@@ -50,6 +70,7 @@ export function RichTextEditor({ label, value, onChange, placeholder }: Props) {
         },
       }),
       TextStyle,
+      UnderlineMark,
       FontFamily,
       FontSize,
       TextAlign.configure({
@@ -144,7 +165,7 @@ export function RichTextEditor({ label, value, onChange, placeholder }: Props) {
             <button type="button" className={`button secondary small ${editor?.isActive('italic') ? 'active' : ''}`} disabled={isDisabled} onClick={() => editor?.chain().focus().toggleItalic().run()}>
               Italic
             </button>
-            <button type="button" className={`button secondary small ${editor?.isActive('underline') ? 'active' : ''}`} disabled={isDisabled} onClick={() => editor?.chain().focus().toggleUnderline().run()}>
+            <button type="button" className={`button secondary small ${editor?.isActive('underline') ? 'active' : ''}`} disabled={isDisabled} onClick={() => editor?.chain().focus().toggleMark('underline').run()}>
               Underline
             </button>
             <button type="button" className={`button secondary small ${editor?.isActive('bulletList') ? 'active' : ''}`} disabled={isDisabled} onClick={() => editor?.chain().focus().toggleBulletList().run()}>

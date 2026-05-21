@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { AdminGuard } from '../../../components/AdminGuard';
+import { AdminShell } from '../../../components/AdminShell';
 import { apiFetch } from '../../../lib/api';
 import { getStatusLabel } from '../../../lib/news-i18n';
 import type { NewsReport, ReportStatus } from '../../../types';
@@ -55,10 +56,7 @@ export default function AdminReportsPage() {
 
   return (
     <AdminGuard>
-      <div className="container page">
-        <h1 className="page-title">Повідомлені новини</h1>
-        <p className="lead">Заявки, які користувачі залишили через форму “Повідомити новину”.</p>
-
+      <AdminShell title="Повідомлені новини" description="Заявки, які користувачі залишили через форму “Повідомити новину”.">
         {message && <p className="alert success">{message}</p>}
         {error && <p className="alert error">{error}</p>}
 
@@ -127,7 +125,8 @@ export default function AdminReportsPage() {
             {items.length === 0 && <div className="empty-state">Повідомлень ще немає.</div>}
           </div>
         )}
-      </div>
+      </AdminShell>
     </AdminGuard>
   );
 }
+

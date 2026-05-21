@@ -1,13 +1,11 @@
 import Link from 'next/link';
 import { AdminGuard } from '../../components/AdminGuard';
+import { AdminShell } from '../../components/AdminShell';
 
 export default function AdminPage() {
   return (
     <AdminGuard>
-      <div className="container page">
-        <h1 className="page-title">Адмін-панель</h1>
-        <p className="lead">Керування новинами, повідомленнями читачів, користувачами та інтеграціями.</p>
-
+      <AdminShell title="Адмін-панель" description="Керування новинами, повідомленнями читачів, користувачами та інтеграціями.">
         <div className="admin-grid">
           <Link href="/admin/news" className="card admin-card">
             <h2>Новини</h2>
@@ -24,7 +22,7 @@ export default function AdminPage() {
             <p>Створення нового адміністратора або користувача та зміна ролей.</p>
           </Link>
         </div>
-      </div>
+      </AdminShell>
     </AdminGuard>
   );
 }
