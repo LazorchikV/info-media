@@ -40,6 +40,11 @@ export class AdminNewsController {
     return this.news.listAdmin();
   }
 
+  @Get('stats')
+  getStats() {
+    return this.news.getAdminStats();
+  }
+
   @Get(':id')
   findAdminById(@Param('id') id: string) {
     return this.news.findAdminById(id);

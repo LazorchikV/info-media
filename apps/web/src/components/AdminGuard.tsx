@@ -18,7 +18,6 @@ export function AdminGuard({ children }: { children: ReactNode }) {
           router.replace('/');
           return;
         }
-
         saveAuth({ token: localStorage.getItem('news_mvp_token') || '', user });
         setStatus('allowed');
       })
@@ -28,13 +27,7 @@ export function AdminGuard({ children }: { children: ReactNode }) {
       });
   }, [router]);
 
-  if (status === 'loading') {
-    return <div className="container page"><p>Перевіряємо доступ...</p></div>;
-  }
-
-  if (status === 'denied') {
-    return null;
-  }
-
+  if (status === 'loading') return <div className="container page"><p>Перевіряємо доступ...</p></div>;
+  if (status === 'denied') return null;
   return <>{children}</>;
 }

@@ -21,30 +21,16 @@ export default function ProfilePage() {
 
   useEffect(() => {
     apiFetch<User>('/auth/me')
-      .then((me) => {
-        setUser(me);
-        setName(me.name || '');
-        updateStoredUser(me);
-      })
-      .catch(() => {
-        logout();
-        router.replace('/login');
-      });
+      .then((me) => { setUser(me); setName(me.name || ''); updateStoredUser(me); })
+      .catch(() => { logout(); router.replace('/login'); });
   }, [router]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setMessage('');
-    setError('');
-
+    setMessage(''); setError('');
     try {
-      const updated = await apiFetch<User>('/users/me', {
-        method: 'PATCH',
-        body: JSON.stringify({ name }),
-      });
-      setUser(updated);
-      updateStoredUser(updated);
-      setMessage('Профіль оновлено');
+      const updated = await apiFetch<User>('/users/me', { method: 'PATCH', body: JSON.stringify({ name }) });
+      setUser(updated); updateStoredUser(updated); setMessage('Профіль оновлено');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Не вдалося оновити профіль');
     }
@@ -56,48 +42,29 @@ export default function ProfilePage() {
     window.setTimeout(() => setCopied(false), 2000);
   }
 
-  if (!user) {
-    return <div className="container page">Завантаження...</div>;
-  }
+  if (!user) return <div className="container page">Завантаження...</div>;
 
   return (
     <div className="container page">
-      <h1 className="page-title">Профіль</h1>
+      <div className="actions-row page-actions">
+        <h1 className="page-title">Профіль</h1>
+        <a className="button" href="/report">Повідомити новину</a>
+      </div>
       <div className="profile-grid">
-        <form className="card form-card" onSubmit={onSubmit}>
+        <form className="form-card" onSubmit={onSubmit}>
           {message && <p className="alert success">{message}</p>}
           {error && <p className="alert error">{error}</p>}
-
-          <label>
-            Email
-            <input value={user.email} disabled />
-          </label>
-
-          <label>
-            Роль
-            <input value={user.role} disabled />
-          </label>
-
-          <label>
-            Ім’я
-            <input value={name} onChange={(event) => setName(event.target.value)} />
-          </label>
-
-          <button className="button" type="submit">
-            Зберегти
-          </button>
+          <label>Email<input value={user.email} disabled /></label>
+          <label>Роль<input value={user.role} disabled /></label>
+          <label>Ім'я<input value={name} onChange={(event) => setName(event.target.value)} /></label>
+          <button className="button" type="submit">Зберегти</button>
         </form>
-
-        <div className="card form-card invite-card">
+        <section className="form-card invite-card">
           <h2>Запросити користувача</h2>
-          <p>
-            Скопіюйте посилання та надішліть людині. Після переходу вона зможе зареєструватися на сайті.
-          </p>
+          <p>Скопіюйте посилання та надішліть людині. Після переходу вона зможе зареєструватися на сайті.</p>
           <input value={inviteLink} readOnly />
-          <button className="button secondary" type="button" onClick={copyInviteLink}>
-            {copied ? 'Скопійовано' : 'Скопіювати лінк запрошення'}
-          </button>
-        </div>
+          <button className="button" type="button" onClick={copyInviteLink}>{copied ? 'Скопійовано' : 'Скопіювати запрошення'}</button>
+        </section>
       </div>
     </div>
   );

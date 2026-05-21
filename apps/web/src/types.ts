@@ -27,6 +27,10 @@ export type News = {
   titleEn: string | null;
   excerptUk: string | null;
   excerptEn: string | null;
+  metaTitleUk: string | null;
+  metaTitleEn: string | null;
+  metaDescriptionUk: string | null;
+  metaDescriptionEn: string | null;
   contentUk: string;
   contentEn: string | null;
   imageUrl: string | null;
@@ -44,6 +48,12 @@ export type News = {
     name: string | null;
     email: string;
   } | null;
+};
+
+export type AdminStats = {
+  published: number;
+  pending: number;
+  reports: number;
 };
 
 export type NewsReport = {

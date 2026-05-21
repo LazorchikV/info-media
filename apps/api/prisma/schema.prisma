@@ -43,6 +43,10 @@ model News {
   titleEn          String?
   excerptUk        String?
   excerptEn        String?
+  metaTitleUk      String?
+  metaTitleEn      String?
+  metaDescriptionUk String?
+  metaDescriptionEn String?
   contentUk        String     @db.Text
   contentEn        String?    @db.Text
   imageUrl         String?

@@ -72,6 +72,16 @@ export class NewsService {
     });
   }
 
+  async getAdminStats() {
+    const [published, pending, reports] = await Promise.all([
+      this.prisma.news.count({ where: { status: NewsStatus.PUBLISHED } }),
+      this.prisma.news.count({ where: { status: NewsStatus.DRAFT } }),
+      this.prisma.newsReport.count(),
+    ]);
+
+    return { published, pending, reports };
+  }
+
   async findAdminById(id: string) {
     const news = await this.prisma.news.findUnique({
       where: { id },
@@ -90,7 +100,7 @@ export class NewsService {
   }
 
   async create(dto: CreateNewsDto, authorId: string) {
-    const slug = await this.createUniqueSlug(dto.titleUk || dto.titleEn || `news-${Date.now()}`);
+    const slug = await this.createUniqueSlug(dto.slug || dto.titleUk || dto.titleEn || `news-${Date.now()}`);
     const status = dto.status || NewsStatus.DRAFT;
 
     return this.prisma.news.create({
@@ -100,6 +110,10 @@ export class NewsService {
         titleEn: this.nullableTrim(dto.titleEn),
         excerptUk: this.nullableTrim(dto.excerptUk),
         excerptEn: this.nullableTrim(dto.excerptEn),
+        metaTitleUk: this.nullableTrim(dto.metaTitleUk),
+        metaTitleEn: this.nullableTrim(dto.metaTitleEn),
+        metaDescriptionUk: this.nullableTrim(dto.metaDescriptionUk),
+        metaDescriptionEn: this.nullableTrim(dto.metaDescriptionEn),
         contentUk: dto.contentUk.trim(),
         contentEn: this.nullableTrim(dto.contentEn),
         imageUrl: this.nullableTrim(dto.imageUrl),
@@ -112,6 +126,44 @@ export class NewsService {
     });
   }
 
+  async createDraftFromReport(reportId: string, authorId: string) {
+    const report = await this.prisma.newsReport.findUnique({ where: { id: reportId } });
+
+    if (!report) {
+      throw new NotFoundException('Повідомлення не знайдено');
+    }
+
+    const contentParts = [
+      `<p>${this.escapeHtml(report.description).replace(/\n/g, '<br />')}</p>`,
+      report.mediaUrl ? `<p><a href="${this.escapeAttribute(report.mediaUrl)}">Медіа від читача</a></p>` : '',
+      report.contactName || report.contactEmail || report.contactPhone
+        ? `<p><strong>Контакти:</strong> ${this.escapeHtml([report.contactName, report.contactEmail, report.contactPhone].filter(Boolean).join(' / '))}</p>`
+        : '',
+    ].filter(Boolean);
+
+    const news = await this.create(
+      {
+        titleUk: report.title,
+        excerptUk: report.description.slice(0, 260),
+        contentUk: contentParts.join(''),
+        imageUrl: report.mediaUrl || undefined,
+        category: 'Повідомлені',
+        status: NewsStatus.DRAFT,
+      },
+      authorId,
+    );
+
+    await this.prisma.newsReport.update({
+      where: { id: reportId },
+      data: {
+        status: 'IN_PROGRESS',
+        adminNote: report.adminNote || 'Створено чернетку новини',
+      },
+    });
+
+    return news;
+  }
+
   async update(id: string, dto: UpdateNewsDto) {
     await this.ensureExists(id);
 
@@ -119,6 +171,10 @@ export class NewsService {
 
     if (dto.titleUk !== undefined) {
       data.titleUk = dto.titleUk.trim();
+    }
+
+    if (dto.slug !== undefined) {
+      data.slug = await this.createUniqueSlug(dto.slug, id);
     }
 
     if (dto.titleEn !== undefined) {
@@ -131,6 +187,22 @@ export class NewsService {
 
     if (dto.excerptEn !== undefined) {
       data.excerptEn = this.nullableTrim(dto.excerptEn);
+    }
+
+    if (dto.metaTitleUk !== undefined) {
+      data.metaTitleUk = this.nullableTrim(dto.metaTitleUk);
+    }
+
+    if (dto.metaTitleEn !== undefined) {
+      data.metaTitleEn = this.nullableTrim(dto.metaTitleEn);
+    }
+
+    if (dto.metaDescriptionUk !== undefined) {
+      data.metaDescriptionUk = this.nullableTrim(dto.metaDescriptionUk);
+    }
+
+    if (dto.metaDescriptionEn !== undefined) {
+      data.metaDescriptionEn = this.nullableTrim(dto.metaDescriptionEn);
     }
 
     if (dto.contentUk !== undefined) {
@@ -253,17 +325,21 @@ export class NewsService {
     return trimmed || null;
   }
 
-  private async createUniqueSlug(title: string) {
+  private async createUniqueSlug(title: string, currentId?: string) {
     const base = this.slugify(title) || `news-${Date.now()}`;
     let slug = base;
     let index = 1;
 
-    while (await this.prisma.news.findUnique({ where: { slug }, select: { id: true } })) {
+    while (true) {
+      const existing = await this.prisma.news.findUnique({ where: { slug }, select: { id: true } });
+
+      if (!existing || existing.id === currentId) {
+        return slug;
+      }
+
       slug = `${base}-${index}`;
       index += 1;
     }
-
-    return slug;
   }
 
   private slugify(value: string) {
@@ -312,5 +388,18 @@ export class NewsService {
       .replace(/^-+|-+$/g, '')
       .replace(/-{2,}/g, '-')
       .slice(0, 80);
+  }
+
+  private escapeHtml(value: string) {
+    return value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  private escapeAttribute(value: string) {
+    return this.escapeHtml(value.trim());
   }
 }

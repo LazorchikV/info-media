@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { AdminGuard } from '../../../components/AdminGuard';
+import { AdminShell } from '../../../components/AdminShell';
+import { SocialIconButton } from '../../../components/SocialIconButton';
 import { apiFetch } from '../../../lib/api';
 import { getStatusLabel } from '../../../lib/news-i18n';
 import type { News } from '../../../types';
@@ -17,8 +19,7 @@ export default function AdminNewsPage() {
     setLoading(true);
     setError('');
     try {
-      const data = await apiFetch<News[]>('/admin/news');
-      setItems(data);
+      setItems(await apiFetch<News[]>('/admin/news'));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Не вдалося завантажити новини');
     } finally {
@@ -26,14 +27,11 @@ export default function AdminNewsPage() {
     }
   }
 
-  useEffect(() => {
-    load();
-  }, []);
+  useEffect(() => { load(); }, []);
 
   async function action(path: string, success: string) {
     setMessage('');
     setError('');
-
     try {
       await apiFetch(path, { method: 'POST' });
       setMessage(success);
@@ -45,9 +43,6 @@ export default function AdminNewsPage() {
 
   async function remove(id: string) {
     if (!window.confirm('Видалити новину?')) return;
-    setMessage('');
-    setError('');
-
     try {
       await apiFetch(`/admin/news/${id}`, { method: 'DELETE' });
       setMessage('Новину видалено');
@@ -60,91 +55,59 @@ export default function AdminNewsPage() {
   return (
     <AdminGuard>
       <div className="container page">
-        <div className="actions-row page-actions">
-          <div>
-            <h1 className="page-title">Новини</h1>
-            <p className="lead">Створюй матеріали, редагуй дві мовні версії та публікуй у соцмережі.</p>
+        <AdminShell>
+          <div className="actions-row page-actions">
+            <div>
+              <h1 className="page-title">Публікації</h1>
+              <p className="lead">Список матеріалів, статуси, SEO, медіа та автопублікація через іконки.</p>
+            </div>
+            <Link href="/admin/news/new" className="button">Додати новину</Link>
           </div>
-          <Link href="/admin/news/new" className="button">
-            Додати новину
-          </Link>
-        </div>
-
-        {message && <p className="alert success">{message}</p>}
-        {error && <p className="alert error">{error}</p>}
-
-        {loading ? (
-          <p>Завантаження...</p>
-        ) : (
-          <div className="card table-card">
-            <table>
-              <thead>
-                <tr>
-                  <th>Назва</th>
-                  <th>Статус</th>
-                  <th>Категорія</th>
-                  <th>Медіа</th>
-                  <th>Інтеграції</th>
-                  <th>Дії</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((item) => (
-                  <tr key={item.id}>
-                    <td>
-                      <strong>{item.titleUk}</strong>
-                      {item.titleEn && (
-                        <>
-                          <br />
-                          <small>EN: {item.titleEn}</small>
-                        </>
-                      )}
-                      <br />
-                      <small>{item.slug}</small>
-                    </td>
-                    <td>{getStatusLabel(item.status)}</td>
-                    <td>{item.category || '—'}</td>
-                    <td>
-                      IMG: {item.imageUrl ? 'так' : 'ні'}
-                      <br />
-                      VID: {item.videoUrl ? 'так' : 'ні'}
-                    </td>
-                    <td>
-                      TG: {item.tgMessageId ? 'так' : 'ні'}
-                      <br />
-                      FB: {item.fbPostId ? 'так' : 'ні'}
-                      <br />
-                      IG: {item.instagramMediaId ? 'так' : 'ні'}
-                    </td>
-                    <td>
-                      <div className="actions-row">
-                        <Link className="button secondary small" href={`/admin/news/${item.id}/edit`}>
-                          Редагувати
-                        </Link>
-                        <button className="button secondary small" type="button" onClick={() => action(`/admin/news/${item.id}/publish`, 'Новину опубліковано')}>
-                          Publish
-                        </button>
-                        <button className="button secondary small" type="button" onClick={() => action(`/admin/news/${item.id}/post-telegram`, 'Відправлено в Telegram')}>
-                          TG
-                        </button>
-                        <button className="button secondary small" type="button" onClick={() => action(`/admin/news/${item.id}/post-facebook`, 'Відправлено у Facebook')}>
-                          FB
-                        </button>
-                        <button className="button secondary small" type="button" onClick={() => action(`/admin/news/${item.id}/post-instagram`, 'Відправлено в Instagram')}>
-                          IG
-                        </button>
-                        <button className="button danger small" type="button" onClick={() => remove(item.id)}>
-                          Видалити
-                        </button>
-                      </div>
-                    </td>
+          {message && <p className="alert success">{message}</p>}
+          {error && <p className="alert error">{error}</p>}
+          {loading ? <p>Завантаження...</p> : (
+            <div className="table-card">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Назва</th>
+                    <th>Статус</th>
+                    <th>SEO</th>
+                    <th>Медіа</th>
+                    <th>Соцмережі</th>
+                    <th>Дії</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-            {items.length === 0 && <div className="empty-state">Новин ще немає.</div>}
-          </div>
-        )}
+                </thead>
+                <tbody>
+                  {items.map((item) => (
+                    <tr key={item.id}>
+                      <td><strong>{item.titleUk}</strong><br /><small>{item.slug}</small></td>
+                      <td><span className={`pill ${item.status === 'PUBLISHED' ? 'success' : ''}`}>{getStatusLabel(item.status)}</span></td>
+                      <td className="status-list">title {item.metaTitleUk || item.titleUk ? '✓' : '—'}<br />meta {item.metaDescriptionUk || item.excerptUk ? '✓' : '—'}<br />slug ✓</td>
+                      <td className="status-list">IMG {item.imageUrl ? '✓' : '—'}<br />VID {item.videoUrl ? '✓' : '—'}<br />EMB {item.contentUk.includes('iframe') ? '✓' : '—'}</td>
+                      <td>
+                        <div className="icon-actions">
+                          <SocialIconButton kind="facebook" title="Facebook" size="small" onClick={() => action(`/admin/news/${item.id}/post-facebook`, 'Відправлено у Facebook')} />
+                          <SocialIconButton kind="telegram" title="Telegram" size="small" onClick={() => action(`/admin/news/${item.id}/post-telegram`, 'Відправлено в Telegram')} />
+                          <SocialIconButton kind="instagram" title="Instagram" size="small" onClick={() => action(`/admin/news/${item.id}/post-instagram`, 'Відправлено в Instagram')} />
+                          <SocialIconButton kind="linkedin" title="LinkedIn" size="small" />
+                          <SocialIconButton kind="copy" title="Опублікувати" size="small" onClick={() => action(`/admin/news/${item.id}/publish`, 'Новину опубліковано')} />
+                        </div>
+                      </td>
+                      <td>
+                        <div className="grid">
+                          <Link className="button secondary small" href={`/admin/news/${item.id}/edit`}>Редагувати</Link>
+                          <button className="button danger small" type="button" onClick={() => remove(item.id)}>Видалити</button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {items.length === 0 && <div className="empty-state">Новин ще немає.</div>}
+            </div>
+          )}
+        </AdminShell>
       </div>
     </AdminGuard>
   );

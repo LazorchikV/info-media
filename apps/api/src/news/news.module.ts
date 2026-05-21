@@ -8,5 +8,6 @@ import { NewsService } from './news.service';
 @Module({
   controllers: [NewsController, AdminNewsController],
   providers: [NewsService, TelegramService, FacebookService, InstagramService],
+  exports: [NewsService],
 })
 export class NewsModule {}
