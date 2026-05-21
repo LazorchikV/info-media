@@ -48,7 +48,10 @@ export default function ProfilePage() {
     <div className="container page">
       <div className="actions-row page-actions">
         <h1 className="page-title">Профіль</h1>
-        <a className="button" href="/report">Повідомити новину</a>
+        <div className="actions-row">
+          <a className="button secondary" href="/profile/reports">Повідомлені новини</a>
+          <a className="button" href="/profile/reports">Повідомити новину</a>
+        </div>
       </div>
       <div className="profile-grid">
         <form className="form-card" onSubmit={onSubmit}>

@@ -51,7 +51,7 @@ export function NewsListWithCategoryFilter({ news, categories, lang }: Props) {
           {filteredNews.slice(0, 3).map((item) => (
             <NewsCard key={item.id} news={item} lang={lang} />
           ))}
-          {filteredNews.length > 3 && <AdSlot title={isEnglish ? 'In-feed ad between news' : 'In-feed реклама між новинами'} className="ad-wide" />}
+          {filteredNews.length > 3 && <AdSlot title={isEnglish ? 'In-feed ad between news' : 'In-feed реклама між новинами'} className="ad-wide" settingKey="adInFeedTitle" />}
           {filteredNews.slice(3).map((item) => (
             <NewsCard key={item.id} news={item} lang={lang} />
           ))}

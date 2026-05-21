@@ -22,7 +22,7 @@ export function Footer() {
         [isEnglish ? 'News' : 'Новини', publicPrefix || '/'],
         [isEnglish ? 'Report news' : 'Повідомити новину', `${publicPrefix}/report`],
         [isEnglish ? 'Profile' : 'Профіль', '/profile'],
-        [isEnglish ? 'Contacts' : 'Контакти', '#'],
+        [isEnglish ? 'Public offer' : 'Договір Публічної оферти', '/public-offer'],
       ];
 
   return (

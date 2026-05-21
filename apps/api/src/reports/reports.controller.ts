@@ -17,6 +17,16 @@ export class ReportsController {
   create(@Body() dto: CreateReportDto) {
     return this.reports.create(dto);
   }
+
+  @Get('me')
+  listMine(@CurrentUser() user: AuthUser) {
+    return this.reports.listForUser(user.id);
+  }
+
+  @Post('me')
+  createMine(@Body() dto: CreateReportDto, @CurrentUser() user: AuthUser) {
+    return this.reports.create(dto, user.id);
+  }
 }
 
 @Roles(Role.ADMIN)

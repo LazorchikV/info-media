@@ -37,11 +37,11 @@ export default async function EnglishNewsDetailsPage({ params }: { params: Promi
 
         <MediaBlock imageUrl={news.imageUrl} videoUrl={news.videoUrl} />
         <section className="card article-content" dangerouslySetInnerHTML={{ __html: localized.content }} />
-        <AdSlot title="In-article ad block" />
+        <AdSlot title="In-article ad block" settingKey="adArticleTitle" />
       </article>
 
       <aside className="grid">
-        <AdSlot title="Article sidebar ad" />
+        <AdSlot title="Article sidebar ad" settingKey="adSidebarTitle" />
         <AdSlot title="Social banner" />
       </aside>
     </div>

@@ -26,10 +26,9 @@ body {
   margin: 0;
   min-height: 100vh;
   background:
-    radial-gradient(circle at -3% 11%, rgba(255, 215, 0, 0.13) 0 210px, transparent 211px),
-    radial-gradient(circle at 94% 16%, rgba(29, 127, 229, 0.13) 0 260px, transparent 261px),
-    radial-gradient(circle at 88% 88%, rgba(255, 215, 0, 0.1) 0 230px, transparent 231px),
-    var(--bg);
+    radial-gradient(circle at 8% 8%, rgba(255, 215, 0, 0.2), transparent 34%),
+    radial-gradient(circle at 92% 10%, rgba(0, 87, 184, 0.16), transparent 34%),
+    linear-gradient(135deg, #f8fbff 0%, #eef5ff 45%, #fffbe8 100%);
   color: var(--text);
   font-family: Inter, Arial, Helvetica, sans-serif;
 }
@@ -618,6 +617,18 @@ select:focus,
 
 input[type='file'] {
   background: var(--surface-soft);
+}
+
+.checkbox-row {
+  display: flex;
+  grid-template-columns: none;
+  align-items: center;
+  gap: 12px;
+}
+
+.checkbox-row input {
+  width: 20px;
+  height: 20px;
 }
 
 .grid {

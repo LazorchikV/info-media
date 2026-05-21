@@ -8,7 +8,7 @@ import { UpdateReportDto } from './dto/update-report.dto';
 export class ReportsService {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
 
-  async create(dto: CreateReportDto) {
+  async create(dto: CreateReportDto, userId?: string) {
     return this.prisma.newsReport.create({
       data: {
         title: dto.title.trim(),
@@ -17,7 +17,15 @@ export class ReportsService {
         contactName: dto.contactName?.trim() || null,
         contactEmail: dto.contactEmail?.trim() || null,
         contactPhone: dto.contactPhone?.trim() || null,
+        userId: userId || null,
       },
+    });
+  }
+
+  async listForUser(userId: string) {
+    return this.prisma.newsReport.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'desc' },
     });
   }
 

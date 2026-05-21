@@ -1,14 +1,31 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { publicFetch } from '../lib/api';
+import type { SiteSettings } from '../types';
+
 type Props = {
   title: string;
   className?: string;
+  settingKey?: 'adSidebarTitle' | 'adInFeedTitle' | 'adArticleTitle';
 };
 
-export function AdSlot({ title, className = '' }: Props) {
+export function AdSlot({ title, className = '', settingKey }: Props) {
+  const [settings, setSettings] = useState<SiteSettings | null>(null);
+
+  useEffect(() => {
+    publicFetch<SiteSettings>('/settings/public').then(setSettings).catch(() => undefined);
+  }, []);
+
+  if (settings && !settings.adsEnabled) return null;
+
+  const resolvedTitle = settingKey && settings ? settings[settingKey] : title;
+
   return (
     <aside className={`ad-slot ${className}`.trim()} aria-label="Advertisement placeholder">
       <span>Місце для реклами</span>
-      <strong>{title}</strong>
-      <p>Google Ads / соцмережі / партнерський банер</p>
+      <strong>{resolvedTitle}</strong>
+      <p>{settings?.paidAdsInfo || 'Google Ads / соцмережі / партнерський банер'}</p>
     </aside>
   );
 }

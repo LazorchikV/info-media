@@ -71,6 +71,23 @@ export type NewsReport = {
   updatedAt: string;
 };
 
+export type SiteSettings = {
+  id: string;
+  editorialName: string;
+  contactEmail: string | null;
+  contactPhone: string | null;
+  address: string | null;
+  contacts: string | null;
+  publicOfferText: string | null;
+  adsEnabled: boolean;
+  adSidebarTitle: string;
+  adInFeedTitle: string;
+  adArticleTitle: string;
+  paidAdsInfo: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type AuthResponse = {
   token: string;
   user: User;

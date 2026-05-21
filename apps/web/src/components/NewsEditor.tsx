@@ -162,7 +162,7 @@ export function NewsEditor({ id }: { id?: string }) {
             <label>URL відео / YouTube / MP4<input value={form.videoUrl} onChange={(event) => setForm((current) => ({ ...current, videoUrl: event.target.value }))} /><input type="file" accept="video/mp4,video/webm,video/ogg" onChange={(event) => handleMediaUpload(event, 'videoUrl')} />{uploadingField === 'videoUrl' && <small>Завантаження відео...</small>}</label>
           </div>
           <div className="actions-row">
-            <button className="button secondary" disabled={saving || Boolean(uploadingField)} type="button" onClick={() => submitWithStatus('DRAFT')}>Зберегти чернетку</button>
+            <button className="button secondary" disabled={saving || Boolean(uploadingField)} type="button" onClick={() => submitWithStatus(form.status)}>Зберегти</button>
             <button className="button" disabled={saving || Boolean(uploadingField)} type="button" onClick={() => submitWithStatus('PUBLISHED')}>Опублікувати</button>
           </div>
         </section>

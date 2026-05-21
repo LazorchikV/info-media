@@ -49,7 +49,7 @@ export default async function HomePage() {
             <SocialIconButton kind="copy" href="/" title="Copy link" />
           </div>
           <div className="grid" style={{ marginTop: 38 }}>
-            <AdSlot title="Боковий банер" />
+            <AdSlot title="Боковий банер" settingKey="adSidebarTitle" />
             <AdSlot title="Соц. реклама" />
           </div>
         </aside>

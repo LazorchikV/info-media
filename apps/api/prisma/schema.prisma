@@ -84,3 +84,20 @@ model NewsReport {
 
   @@index([status, createdAt])
 }
+
+model SiteSettings {
+  id                  String   @id @default("default")
+  editorialName       String   @default("Євген Інфо Медіа")
+  contactEmail        String?
+  contactPhone        String?
+  address             String?
+  contacts            String?  @db.Text
+  publicOfferText     String?  @db.Text
+  adsEnabled          Boolean  @default(true)
+  adSidebarTitle      String   @default("Боковий банер")
+  adInFeedTitle       String   @default("In-feed реклама між новинами")
+  adArticleTitle      String   @default("In-article рекламний блок")
+  paidAdsInfo         String?  @db.Text
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}

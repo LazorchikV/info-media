@@ -10,7 +10,7 @@ const items = [
   { href: '/admin/news/new', label: 'Редактор', icon: '✎' },
   { href: '/admin/reports', label: 'Повідомлені', icon: '□' },
   { href: '/admin/users', label: 'Користувачі', icon: '◉' },
-  { href: '/profile', label: 'Налаштування', icon: '⚙' },
+  { href: '/admin/settings', label: 'Налаштування', icon: '⚙' },
 ];
 
 export function AdminShell({ children }: { children: ReactNode }) {
