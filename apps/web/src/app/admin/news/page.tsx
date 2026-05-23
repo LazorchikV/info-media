@@ -1,15 +1,20 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { AdminGuard } from '../../../components/AdminGuard';
 import { AdminShell } from '../../../components/AdminShell';
 import { SocialIconButton } from '../../../components/SocialIconButton';
 import { apiFetch } from '../../../lib/api';
-import { getStatusLabel } from '../../../lib/news-i18n';
+import { getLocalePrefixFromPathname } from '../../../lib/i18n';
+import { useI18n } from '../../../lib/use-i18n';
 import type { News } from '../../../types';
 
 export default function AdminNewsPage() {
+  const pathname = usePathname() || '/';
+  const langPrefix = getLocalePrefixFromPathname(pathname);
+  const { t } = useI18n();
   const [items, setItems] = useState<News[]>([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
@@ -61,7 +66,7 @@ export default function AdminNewsPage() {
               <h1 className="page-title">Публікації</h1>
               <p className="lead">Список матеріалів, статуси, SEO, медіа та автопублікація через іконки.</p>
             </div>
-            <Link href="/admin/news/new" className="button">Додати новину</Link>
+            <Link href={`${langPrefix}/admin/news/new`} className="button">Додати новину</Link>
           </div>
           {message && <p className="alert success">{message}</p>}
           {error && <p className="alert error">{error}</p>}
@@ -82,7 +87,7 @@ export default function AdminNewsPage() {
                   {items.map((item) => (
                     <tr key={item.id}>
                       <td><strong>{item.titleUk}</strong><br /><small>{item.slug}</small></td>
-                      <td><span className={`pill ${item.status === 'PUBLISHED' ? 'success' : ''}`}>{getStatusLabel(item.status)}</span></td>
+                      <td><span className={`pill ${item.status === 'PUBLISHED' ? 'success' : ''}`}>{t(`status.${item.status}`, item.status)}</span></td>
                       <td className="status-list">title {item.metaTitleUk || item.titleUk ? '✓' : '—'}<br />meta {item.metaDescriptionUk || item.excerptUk ? '✓' : '—'}<br />slug ✓</td>
                       <td className="status-list">IMG {item.imageUrl ? '✓' : '—'}<br />VID {item.videoUrl ? '✓' : '—'}<br />EMB {item.contentUk.includes('iframe') ? '✓' : '—'}</td>
                       <td>
@@ -96,7 +101,7 @@ export default function AdminNewsPage() {
                       </td>
                       <td>
                         <div className="grid">
-                          <Link className="button secondary small" href={`/admin/news/${item.id}/edit`}>Редагувати</Link>
+                          <Link className="button secondary small" href={`${langPrefix}/admin/news/${item.id}/edit`}>Редагувати</Link>
                           <button className="button danger small" type="button" onClick={() => remove(item.id)}>Видалити</button>
                         </div>
                       </td>

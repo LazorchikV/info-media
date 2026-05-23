@@ -2,56 +2,59 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { getLangFromPathname, getLocalePrefixFromPathname } from '../lib/i18n';
+import { useI18n } from '../lib/use-i18n';
 import { SocialIconButton } from './SocialIconButton';
 
 export function Footer() {
-  const pathname = usePathname();
-  const isAdmin = pathname?.startsWith('/admin');
-  const isEnglish = pathname?.startsWith('/en');
-  const publicPrefix = isEnglish ? '/en' : '';
+  const pathname = usePathname() || '/';
+  const currentLang = getLangFromPathname(pathname);
+  const langPrefix = getLocalePrefixFromPathname(pathname);
+  const isAdmin = pathname === `${langPrefix}/admin` || pathname.startsWith(`${langPrefix}/admin/`);
+  const { t } = useI18n();
 
   const nav = isAdmin
     ? [
-        ['Новини', '/'],
-        ['Адмінка', '/admin'],
-        ['Публікації', '/admin/news'],
-        ['Повідомлені', '/admin/reports'],
-        ['Користувачі', '/admin/users'],
+        [t('nav.news'), langPrefix || '/'],
+        [t('nav.admin'), `${langPrefix}/admin`],
+        [t('nav.publications'), `${langPrefix}/admin/news`],
+        [t('nav.reports'), `${langPrefix}/admin/reports`],
+        [t('nav.users'), `${langPrefix}/admin/users`],
       ]
     : [
-        [isEnglish ? 'News' : 'Новини', publicPrefix || '/'],
-        [isEnglish ? 'Report news' : 'Повідомити новину', `${publicPrefix}/report`],
-        [isEnglish ? 'Profile' : 'Профіль', '/profile'],
-        [isEnglish ? 'Public offer' : 'Договір Публічної оферти', '/public-offer'],
+        [t('nav.news'), langPrefix || '/'],
+        [t('nav.report'), `${langPrefix}/report`],
+        [t('nav.profile'), `${langPrefix}/profile`],
+        [t('footer.publicOffer'), `${langPrefix}/public-offer`],
       ];
 
   return (
     <footer className={`site-footer ${isAdmin ? 'admin-footer' : ''}`}>
       <div className="footer-brand">
-        <img src="/images/yevhen-info-media-logo.jpg" alt="Євген Інфо Медіа" />
+        <img src="/images/yevhen-info-media-logo.jpg" alt={t('common.brand')} />
         <div>
-          <h2>Євген Інфо Медіа</h2>
-          <p>Новинний портал з українською мовою за замовчуванням, англійською версією, читацькими повідомленнями та редакційною публікацією.</p>
-          <small>© 2026 Євген Інфо Медіа. Всі права захищені.</small>
+          <h2>{t('common.brand')}</h2>
+          <p>{t('footer.description')}</p>
+          <small>{t('footer.copyright')}</small>
         </div>
       </div>
       <div className="footer-nav">
-        <strong>Навігація</strong>
+        <strong>{t('footer.navigation')}</strong>
         <p>
           {nav.map(([label, href], index) => (
             <span key={href}>
-              {index > 0 && ' • '}
+              {index > 0 && ' - '}
               <Link href={href}>{label}</Link>
             </span>
           ))}
         </p>
-        <strong>Соцмережі</strong>
+        <strong>{t('footer.socials')}</strong>
         <div className="footer-socials">
           <SocialIconButton kind="facebook" href="https://www.facebook.com/" title="Facebook" size="small" />
           <SocialIconButton kind="telegram" href="https://t.me/" title="Telegram" size="small" />
           <SocialIconButton kind="instagram" href="https://www.instagram.com/" title="Instagram" size="small" />
           <SocialIconButton kind="linkedin" href="https://www.linkedin.com/" title="LinkedIn" size="small" />
-          <SocialIconButton kind="copy" title="Copy link" size="small" onClick={() => navigator.clipboard.writeText(window.location.href)} />
+          <SocialIconButton kind="copy" title={t('common.copyLink')} size="small" onClick={() => navigator.clipboard.writeText(window.location.href)} />
         </div>
       </div>
     </footer>

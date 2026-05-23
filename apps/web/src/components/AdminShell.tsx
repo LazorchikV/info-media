@@ -3,32 +3,38 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ReactNode } from 'react';
+import { getLangFromPathname, getLocalePrefixFromPathname } from '../lib/i18n';
+import { useI18n } from '../lib/use-i18n';
 
 const items = [
-  { href: '/admin', label: 'Дашборд', icon: '⌂' },
-  { href: '/admin/news', label: 'Публікації', icon: '▦' },
-  { href: '/admin/news/new', label: 'Редактор', icon: '✎' },
-  { href: '/admin/reports', label: 'Повідомлені', icon: '□' },
-  { href: '/admin/users', label: 'Користувачі', icon: '◉' },
-  { href: '/admin/settings', label: 'Налаштування', icon: '⚙' },
+  { href: '/admin', labelKey: 'nav.dashboard', icon: 'H' },
+  { href: '/admin/news', labelKey: 'nav.publications', icon: 'P' },
+  { href: '/admin/news/new', labelKey: 'nav.editor', icon: 'E' },
+  { href: '/admin/reports', labelKey: 'nav.reports', icon: 'R' },
+  { href: '/admin/users', labelKey: 'nav.users', icon: 'U' },
+  { href: '/admin/settings', labelKey: 'nav.settings', icon: 'S' },
 ];
 
 export function AdminShell({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
+  const pathname = usePathname() || '/';
+  const currentLang = getLangFromPathname(pathname);
+  const langPrefix = getLocalePrefixFromPathname(pathname);
+  const { t } = useI18n();
 
   return (
     <div className="admin-layout">
       <aside className="admin-sidebar">
-        <img src="/images/yevhen-info-media-logo.jpg" alt="Євген Інфо Медіа" />
-        <h2>Редакційна панель</h2>
-        <p>Меню без дії 'Повідомити новину'</p>
+        <img src="/images/yevhen-info-media-logo.jpg" alt={t('common.brand')} />
+        <h2>{t('admin.panel')}</h2>
+        <p>{t('admin.menuNote')}</p>
         <nav>
           {items.map((item) => {
-            const active = item.href === '/admin' ? pathname === item.href : pathname?.startsWith(item.href);
+            const href = `${langPrefix}${item.href}`;
+            const active = item.href === '/admin' ? pathname === href : pathname.startsWith(href);
             return (
-              <Link className={active ? 'active' : ''} href={item.href} key={item.href}>
+              <Link className={active ? 'active' : ''} href={href} key={item.href}>
                 <span>{item.icon}</span>
-                {item.label}
+                {t(item.labelKey)}
               </Link>
             );
           })}

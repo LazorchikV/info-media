@@ -2,8 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getStoredUser, logout } from '../lib/auth';
+import { getLangFromPathname, getLocalePrefixFromPathname } from '../lib/i18n';
+import { useI18n } from '../lib/use-i18n';
 import type { User } from '../types';
 
 function toggleLocalePath(pathname: string, toEnglish: boolean) {
@@ -21,25 +23,11 @@ export function Navbar() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [open, setOpen] = useState(false);
-  const isEnglish = pathname.startsWith('/en');
-  const isAdmin = pathname.startsWith('/admin');
-  const publicPrefix = isEnglish ? '/en' : '';
-
-  const labels = useMemo(
-    () => ({
-      news: isEnglish ? 'News' : 'Новини',
-      report: isEnglish ? 'Report news' : 'Повідомити новину',
-      admin: isEnglish ? 'Admin' : 'Адмінка',
-      publications: isEnglish ? 'Publications' : 'Публікації',
-      reports: isEnglish ? 'Reports' : 'Повідомлені',
-      users: isEnglish ? 'Users' : 'Користувачі',
-      profile: isEnglish ? 'Profile' : 'Профіль',
-      logout: isEnglish ? 'Log out' : 'Вийти',
-      login: isEnglish ? 'Log in' : 'Увійти',
-      register: isEnglish ? 'Register' : 'Реєстрація',
-    }),
-    [isEnglish],
-  );
+  const currentLang = getLangFromPathname(pathname);
+  const langPrefix = getLocalePrefixFromPathname(pathname);
+  const isEnglish = currentLang === 'en';
+  const isAdmin = pathname === `${langPrefix}/admin` || pathname.startsWith(`${langPrefix}/admin/`);
+  const { t } = useI18n();
 
   useEffect(() => {
     setUser(getStoredUser());
@@ -49,66 +37,66 @@ export function Navbar() {
   function handleLogout() {
     logout();
     setUser(null);
-    router.push(isEnglish ? '/en' : '/');
+    router.push(langPrefix || '/');
   }
 
   return (
     <header className="site-header">
       <div className="container header-inner">
-        <Link href={isEnglish ? '/en' : '/'} className="brand">
-          <img src="/images/yevhen-info-media-logo.jpg" alt="Євген Інфо Медіа" />
-          <span>Євген Інфо Медіа</span>
+        <Link href={langPrefix || '/'} className="brand">
+          <img src="/images/yevhen-info-media-logo.jpg" alt={t('common.brand')} />
+          <span>{t('common.brand')}</span>
         </Link>
 
-        <button className="mobile-menu-button" type="button" onClick={() => setOpen((current) => !current)} aria-label="Menu">
-          ≡
+        <button className="mobile-menu-button" type="button" onClick={() => setOpen((current) => !current)} aria-label={t('nav.menu')}>
+          =
         </button>
 
         <nav className={`nav-links ${open ? 'open' : ''}`}>
-          <Link className={isActive(pathname, publicPrefix || '/') ? 'active' : ''} href={publicPrefix || '/'}>
-            {labels.news}
+          <Link className={isActive(pathname, langPrefix || '/') ? 'active' : ''} href={langPrefix || '/'}>
+            {t('nav.news')}
           </Link>
           {!isAdmin && (
-            <Link className={isActive(pathname, `${publicPrefix}/report`) ? 'active' : ''} href={`${publicPrefix}/report`}>
-              {labels.report}
+            <Link className={isActive(pathname, `${langPrefix}/report`) ? 'active' : ''} href={`${langPrefix}/report`}>
+              {t('nav.report')}
             </Link>
           )}
           {user?.role === 'ADMIN' && (
             <>
-              <Link className={isActive(pathname, '/admin') ? 'active' : ''} href="/admin">
-                {labels.admin}
+              <Link className={isActive(pathname, `${langPrefix}/admin`) ? 'active' : ''} href={`${langPrefix}/admin`}>
+                {t('nav.admin')}
               </Link>
-              <Link className={isActive(pathname, '/admin/news') ? 'active' : ''} href="/admin/news">
-                {labels.publications}
+              <Link className={isActive(pathname, `${langPrefix}/admin/news`) ? 'active' : ''} href={`${langPrefix}/admin/news`}>
+                {t('nav.publications')}
               </Link>
-              <Link className={isActive(pathname, '/admin/reports') ? 'active' : ''} href="/admin/reports">
-                {labels.reports}
+              <Link className={isActive(pathname, `${langPrefix}/admin/reports`) ? 'active' : ''} href={`${langPrefix}/admin/reports`}>
+                {t('nav.reports')}
               </Link>
-              <Link className={isActive(pathname, '/admin/users') ? 'active' : ''} href="/admin/users">
-                {labels.users}
+              <Link className={isActive(pathname, `${langPrefix}/admin/users`) ? 'active' : ''} href={`${langPrefix}/admin/users`}>
+                {t('nav.users')}
               </Link>
             </>
           )}
           {user ? (
             <>
-              <Link className={isActive(pathname, '/profile') ? 'active' : ''} href="/profile">
-                {labels.profile}
+              <Link className={isActive(pathname, `${langPrefix}/profile`) ? 'active' : ''} href={`${langPrefix}/profile`}>
+                {t('nav.profile')}
               </Link>
               <button className="link-button" onClick={handleLogout} type="button">
-                {labels.logout}
+                {t('nav.logout')}
               </button>
             </>
           ) : (
             <>
-              <Link className={isActive(pathname, '/login') ? 'active' : ''} href="/login">
-                {labels.login}
+              <Link className={isActive(pathname, `${langPrefix}/login`) ? 'active' : ''} href={`${langPrefix}/login`}>
+                {t('nav.login')}
               </Link>
-              <Link className="button small" href="/register">
-                {labels.register}
+              <Link className="button small" href={`${langPrefix}/register`}>
+                {t('nav.register')}
               </Link>
             </>
           )}
-          <Link className="locale-switch" href={toggleLocalePath(pathname, !isEnglish)} aria-label="Language switch">
+          <Link className="locale-switch" href={toggleLocalePath(pathname, !isEnglish)} aria-label={t('nav.languageSwitch')}>
             <span className={!isEnglish ? 'active' : ''}>UA</span>
             <span className={isEnglish ? 'active' : ''}>EN</span>
           </Link>

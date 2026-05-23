@@ -1,10 +1,12 @@
 'use client';
 
 import Script from 'next/script';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { apiFetch } from '../lib/api';
 import { saveAuth } from '../lib/auth';
+import { getLangFromPathname, getLocalePrefixFromPathname } from '../lib/i18n';
+import { useI18n } from '../lib/use-i18n';
 import type { AuthResponse } from '../types';
 
 type GoogleCredentialResponse = {
@@ -35,9 +37,13 @@ const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
 export function GoogleSignInButton({ mode, onError }: Props) {
   const router = useRouter();
+  const pathname = usePathname() || '/';
+  const currentLang = getLangFromPathname(pathname);
+  const langPrefix = getLocalePrefixFromPathname(pathname);
   const buttonRef = useRef<HTMLDivElement>(null);
   const [scriptReady, setScriptReady] = useState(false);
   const [loading, setLoading] = useState(false);
+  const { t } = useI18n();
 
   useEffect(() => {
     if (!scriptReady || !clientId || !buttonRef.current || !window.google) {
@@ -49,7 +55,7 @@ export function GoogleSignInButton({ mode, onError }: Props) {
       client_id: clientId,
       callback: async (response) => {
         if (!response.credential) {
-          onError('Не вдалося отримати відповідь Google');
+          onError(t('auth.googleCredentialError'));
           return;
         }
 
@@ -63,10 +69,10 @@ export function GoogleSignInButton({ mode, onError }: Props) {
           });
 
           saveAuth(auth);
-          router.push(auth.user.role === 'ADMIN' ? '/admin' : '/profile');
+          router.push(auth.user.role === 'ADMIN' ? `${langPrefix}/admin` : `${langPrefix}/profile`);
           router.refresh();
         } catch (err) {
-          onError(err instanceof Error ? err.message : 'Не вдалося увійти через Google');
+          onError(err instanceof Error ? err.message : t('auth.googleLoginError'));
         } finally {
           setLoading(false);
         }
@@ -79,10 +85,10 @@ export function GoogleSignInButton({ mode, onError }: Props) {
       text: mode === 'register' ? 'signup_with' : 'signin_with',
       width: 280,
     });
-  }, [mode, onError, router, scriptReady]);
+  }, [langPrefix, mode, onError, router, scriptReady, t]);
 
   if (!clientId) {
-    return <p className="auth-provider-note">Google login is not configured.</p>;
+    return <p className="auth-provider-note">{t('auth.googleNotConfigured')}</p>;
   }
 
   return (

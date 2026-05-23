@@ -1,7 +1,7 @@
 export type Role = 'USER' | 'ADMIN';
 export type NewsStatus = 'DRAFT' | 'PUBLISHED';
 export type ReportStatus = 'PENDING' | 'IN_PROGRESS' | 'PROCESSED' | 'REJECTED';
-export type Lang = 'uk' | 'en';
+export type Lang = 'uk' | 'en' | (string & {});
 export type NewsCategory = string;
 
 export type User = {

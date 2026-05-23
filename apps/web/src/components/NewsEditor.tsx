@@ -1,10 +1,11 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from 'react';
 import { AdSlot } from './AdSlot';
 import { SocialIconButton } from './SocialIconButton';
 import { apiFetch, uploadMedia } from '../lib/api';
+import { getLangFromPathname, getLocalePrefixFromPathname } from '../lib/i18n';
 import type { News, NewsStatus } from '../types';
 import { RichTextEditor } from './RichTextEditor';
 
@@ -46,6 +47,9 @@ const emptyState: NewsFormState = {
 
 export function NewsEditor({ id }: { id?: string }) {
   const router = useRouter();
+  const pathname = usePathname() || '/';
+  const currentLang = getLangFromPathname(pathname);
+  const langPrefix = getLocalePrefixFromPathname(pathname);
   const [form, setForm] = useState<NewsFormState>(emptyState);
   const [loading, setLoading] = useState(Boolean(id));
   const [saving, setSaving] = useState(false);
@@ -118,7 +122,7 @@ export function NewsEditor({ id }: { id?: string }) {
       };
       if (id) await apiFetch(`/admin/news/${id}`, { method: 'PATCH', body: JSON.stringify(payload) });
       else await apiFetch('/admin/news', { method: 'POST', body: JSON.stringify(payload) });
-      router.push('/admin/news');
+      router.push(`${langPrefix}/admin/news`);
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Не вдалося зберегти новину');

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { publicFetch } from '../lib/api';
+import { useI18n } from '../lib/use-i18n';
 import type { SiteSettings } from '../types';
 
 type Props = {
@@ -12,6 +13,7 @@ type Props = {
 
 export function AdSlot({ title, className = '', settingKey }: Props) {
   const [settings, setSettings] = useState<SiteSettings | null>(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     publicFetch<SiteSettings>('/settings/public').then(setSettings).catch(() => undefined);
@@ -22,10 +24,10 @@ export function AdSlot({ title, className = '', settingKey }: Props) {
   const resolvedTitle = settingKey && settings ? settings[settingKey] : title;
 
   return (
-    <aside className={`ad-slot ${className}`.trim()} aria-label="Advertisement placeholder">
-      <span>Місце для реклами</span>
+    <aside className={`ad-slot ${className}`.trim()} aria-label={t('ads.aria')}>
+      <span>{t('ads.placeholder')}</span>
       <strong>{resolvedTitle}</strong>
-      <p>{settings?.paidAdsInfo || 'Google Ads / соцмережі / партнерський банер'}</p>
+      <p>{settings?.paidAdsInfo || t('ads.defaultInfo')}</p>
     </aside>
   );
 }

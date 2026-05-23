@@ -1,9 +1,10 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import type { Lang, News, NewsCategory } from '../types';
 import { AdSlot } from './AdSlot';
 import { NewsCard } from './NewsCard';
-import type { Lang, News, NewsCategory } from '../types';
+import { useI18n } from '../lib/use-i18n';
 
 type Props = {
   news: News[];
@@ -13,13 +14,13 @@ type Props = {
 
 export function NewsListWithCategoryFilter({ news, categories, lang }: Props) {
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const isEnglish = lang === 'en';
+  const { t } = useI18n(lang);
 
-  const allCategories = useMemo(() => ['Усі', ...categories], [categories]);
+  const allCategories = useMemo(() => [t('news.allCategories'), ...categories], [categories, t]);
   const filteredNews = selectedCategories.length === 0 ? news : news.filter((item) => item.category && selectedCategories.includes(item.category));
 
   function toggleCategory(category: string) {
-    if (category === 'Усі') {
+    if (category === t('news.allCategories')) {
       setSelectedCategories([]);
       return;
     }
@@ -27,16 +28,16 @@ export function NewsListWithCategoryFilter({ news, categories, lang }: Props) {
   }
 
   return (
-    <section className="categories-bar" id="latest-news" aria-label={isEnglish ? 'Latest news' : 'Останні новини'}>
+    <section className="categories-bar" id="latest-news" aria-label={t('news.latest')}>
       <div className="categories-header">
-        <h2>{isEnglish ? 'Latest news' : 'Останні новини'}</h2>
-        <p>{isEnglish ? 'Cards support images, video, categories and SEO descriptions.' : 'Картки підтримують зображення, відео, категорії та SEO-опис.'}</p>
+        <h2>{t('news.latest')}</h2>
+        <p>{t('news.latestDescription')}</p>
       </div>
 
       {categories.length > 0 && (
         <div className="categories-list">
           {allCategories.map((category) => {
-            const isSelected = category === 'Усі' ? selectedCategories.length === 0 : selectedCategories.includes(category);
+            const isSelected = category === t('news.allCategories') ? selectedCategories.length === 0 : selectedCategories.includes(category);
             return (
               <button aria-pressed={isSelected} className={`category-chip${isSelected ? ' active' : ''}`} key={category} type="button" onClick={() => toggleCategory(category)}>
                 {category}
@@ -51,13 +52,13 @@ export function NewsListWithCategoryFilter({ news, categories, lang }: Props) {
           {filteredNews.slice(0, 3).map((item) => (
             <NewsCard key={item.id} news={item} lang={lang} />
           ))}
-          {filteredNews.length > 3 && <AdSlot title={isEnglish ? 'In-feed ad between news' : 'In-feed реклама між новинами'} className="ad-wide" settingKey="adInFeedTitle" />}
+          {filteredNews.length > 3 && <AdSlot title={t('ads.inFeed')} className="ad-wide" settingKey="adInFeedTitle" />}
           {filteredNews.slice(3).map((item) => (
             <NewsCard key={item.id} news={item} lang={lang} />
           ))}
         </div>
       ) : (
-        <div className="card empty-state">{isEnglish ? 'No news found for the selected categories.' : 'Немає новин у вибраних категоріях.'}</div>
+        <div className="card empty-state">{t('news.emptyByCategory')}</div>
       )}
     </section>
   );

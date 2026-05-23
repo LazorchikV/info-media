@@ -4,12 +4,13 @@ import { useEffect, useState } from 'react';
 import { AdminGuard } from '../../../components/AdminGuard';
 import { AdminShell } from '../../../components/AdminShell';
 import { apiFetch } from '../../../lib/api';
-import { getStatusLabel } from '../../../lib/news-i18n';
+import { useI18n } from '../../../lib/use-i18n';
 import type { NewsReport, ReportStatus } from '../../../types';
 
 const statuses: ReportStatus[] = ['PENDING', 'IN_PROGRESS', 'PROCESSED', 'REJECTED'];
 
 export default function AdminReportsPage() {
+  const { t } = useI18n();
   const [items, setItems] = useState<NewsReport[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -74,7 +75,7 @@ export default function AdminReportsPage() {
                       <td><strong>{item.title}</strong>{item.mediaUrl && <><br /><a href={item.mediaUrl} target="_blank" rel="noreferrer">Медіа</a></>}</td>
                       <td>{item.description}</td>
                       <td>{item.contactName || '—'}<br />{item.contactEmail || '—'}<br />{item.contactPhone || '—'}</td>
-                      <td><select value={item.status} onChange={(event) => updateReport(item.id, event.target.value as ReportStatus)}>{statuses.map((status) => <option key={status} value={status}>{getStatusLabel(status)}</option>)}</select></td>
+                      <td><select value={item.status} onChange={(event) => updateReport(item.id, event.target.value as ReportStatus)}>{statuses.map((status) => <option key={status} value={status}>{t(`status.${status}`, status)}</option>)}</select></td>
                       <td>
                         <textarea rows={4} value={notes[item.id] || ''} onChange={(event) => setNotes((current) => ({ ...current, [item.id]: event.target.value }))} placeholder="Введіть текст..." />
                         <div className="actions-row" style={{ marginTop: 12 }}>
