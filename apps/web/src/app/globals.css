@@ -991,6 +991,25 @@ small { color: var(--muted); }
   line-height: 1.55;
 }
 
+.footer-contacts {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 18px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.footer-contacts strong {
+  color: var(--text);
+  font-size: 14px;
+}
+
+.footer-contacts a {
+  color: var(--brand);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
 .footer-nav strong {
   display: block;
   margin-bottom: 10px;

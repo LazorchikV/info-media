@@ -1,17 +1,30 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { getLangFromPathname, getLocalePrefixFromPathname } from '../lib/i18n';
+import { getLocalePrefixFromPathname } from '../lib/i18n';
+import { publicFetch } from '../lib/api';
 import { useI18n } from '../lib/use-i18n';
+import type { SiteSettings } from '../types';
 import { SocialIconButton } from './SocialIconButton';
 
 export function Footer() {
   const pathname = usePathname() || '/';
-  const currentLang = getLangFromPathname(pathname);
   const langPrefix = getLocalePrefixFromPathname(pathname);
   const isAdmin = pathname === `${langPrefix}/admin` || pathname.startsWith(`${langPrefix}/admin/`);
   const { t } = useI18n();
+  const [settings, setSettings] = useState<SiteSettings | null>(null);
+
+  useEffect(() => {
+    publicFetch<SiteSettings>('/settings/public').then(setSettings).catch(() => undefined);
+  }, []);
+
+  const customContacts = settings?.contacts
+    ?.split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean) || [];
+  const hasContacts = Boolean(settings?.contactEmail || settings?.contactPhone || settings?.address || customContacts.length);
 
   const nav = isAdmin
     ? [
@@ -35,6 +48,17 @@ export function Footer() {
         <div>
           <h2>{t('common.brand')}</h2>
           <p>{t('footer.description')}</p>
+          {hasContacts && (
+            <div className="footer-contacts">
+              <strong>{t('footer.ourContacts')}</strong>
+              {settings?.contactEmail && <a href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a>}
+              {settings?.contactPhone && <a href={`tel:${settings.contactPhone.replace(/[^\d+]/g, '')}`}>{settings.contactPhone}</a>}
+              {settings?.address && <span>{settings.address}</span>}
+              {customContacts.map((line) => (
+                <span key={line}>{line}</span>
+              ))}
+            </div>
+          )}
           <small>{t('footer.copyright')}</small>
         </div>
       </div>
