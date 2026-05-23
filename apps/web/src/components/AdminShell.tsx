@@ -7,12 +7,12 @@ import { getLangFromPathname, getLocalePrefixFromPathname } from '../lib/i18n';
 import { useI18n } from '../lib/use-i18n';
 
 const items = [
-  { href: '/admin', labelKey: 'nav.dashboard', icon: 'H' },
-  { href: '/admin/news', labelKey: 'nav.publications', icon: 'P' },
-  { href: '/admin/news/new', labelKey: 'nav.editor', icon: 'E' },
-  { href: '/admin/reports', labelKey: 'nav.reports', icon: 'R' },
-  { href: '/admin/users', labelKey: 'nav.users', icon: 'U' },
-  { href: '/admin/settings', labelKey: 'nav.settings', icon: 'S' },
+  { href: '/admin', labelKey: 'nav.dashboard', icon: '⌂' },
+  { href: '/admin/news', labelKey: 'nav.publications', icon: '▦' },
+  { href: '/admin/news/new', labelKey: 'nav.editor', icon: '✎' },
+  { href: '/admin/reports', labelKey: 'nav.reports', icon: '□' },
+  { href: '/admin/users', labelKey: 'nav.users', icon: '◉' },
+  { href: '/admin/settings', labelKey: 'nav.settings', icon: '⚙' },
 ];
 
 export function AdminShell({ children }: { children: ReactNode }) {
