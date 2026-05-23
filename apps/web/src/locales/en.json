@@ -27,41 +27,41 @@
     "editor": "Editor"
   },
   "footer": {
-    "description": "A news portal with Ukrainian as the default language, an English version, reader reports and editorial publishing.",
+    "description": "News portal. By using the Site, the User hereby confirms that he has reached the age of 21.\nIf you are not 21 years old, do not start or stop using the Site.\nThe Site Administration is not responsible for the legality of using the Site and its services by a User who has not reached the age of 21",
     "copyright": "© 2026 Yevhen Info Media. All rights reserved.",
     "navigation": "Navigation",
     "socials": "Social networks",
-    "publicOffer": "Public offer"
+    "publicOffer": "Public Offer Agreement"
   },
   "home": {
-    "pill": "English version",
-    "description": "A news portal for readers, editors and administrators: articles, multimedia, sharing, SEO and future advertising blocks.",
+    "pill": "Ukrainian online publication",
+    "description": "News portal where you can not only read news, but also share your news.",
     "reportButton": "Report news",
     "latestButton": "Latest news",
     "readerTitle": "For readers",
-    "readerText": "Read, save and share important materials through social icons.",
-    "empty": "There are no published news yet or the API is not running."
+    "readerText": "Read, save and share important materials on social networks.",
+    "empty": "No news yet..."
   },
   "news": {
     "latest": "Latest news",
-    "latestDescription": "Cards support images, video, categories and SEO descriptions.",
+    "latestDescription": "To quickly filter news, select the appropriate categories",
     "allCategories": "All",
     "read": "Read",
     "draft": "Draft",
     "noDate": "No date",
     "author": "Author",
-    "emptyByCategory": "No news found for the selected categories.",
+    "emptyByCategory": "There are no news in the selected categories.",
     "imageVideo": "IMAGE / VIDEO"
   },
   "ads": {
     "aria": "Advertisement placeholder",
     "placeholder": "Advertisement space",
     "defaultInfo": "Google Ads / social networks / partner banner",
-    "sidebar": "Sidebar banner",
-    "social": "Social ad",
-    "inFeed": "In-feed ad between news",
-    "article": "In-article ad block",
-    "articleSidebar": "Article sidebar ad",
+    "sidebar": "Sidebar",
+    "social": "Social advertising",
+    "inFeed": "In-feed advertising between news",
+    "article": "Advertising block in the article",
+    "articleSidebar": "Advertising near the article",
     "socialBanner": "Social banner"
   },
   "report": {
