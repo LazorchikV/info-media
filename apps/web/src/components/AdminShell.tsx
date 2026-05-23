@@ -24,7 +24,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
   return (
     <div className="admin-layout">
       <aside className="admin-sidebar">
-        <img src="/images/yevhen-info-media-logo.jpg" alt={t('common.brand')} />
         <h2>{t('admin.panel')}</h2>
         <p>{t('admin.menuNote')}</p>
         <nav>

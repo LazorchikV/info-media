@@ -31,7 +31,8 @@
     "copyright": "© 2026 Yevhen Info Media. All rights reserved.",
     "navigation": "Navigation",
     "socials": "Social networks",
-    "publicOffer": "Public Offer Agreement"
+    "publicOffer": "Public Offer Agreement",
+    "ourContacts": "Editorial contacts:"
   },
   "home": {
     "pill": "Ukrainian online publication",
@@ -117,7 +118,7 @@
   },
   "admin": {
     "panel": "Editorial panel",
-    "menuNote": "Menu without the 'Report news' action",
+    "menuNote": "Creation and edit news. Manage of settings",
     "dashboardTitle": "Admin panel",
     "dashboardLead": "Overview of the newsroom, publications, reader reports and social publishing.",
     "published": "Published",
