@@ -15,11 +15,18 @@ const iconKindByType = {
 } as const;
 
 export function getReaderSocialResources(settings?: SiteSettings | null) {
-  const resources = settings?.socialResources?.length ? settings.socialResources : defaultResources;
+  if (!settings) {
+    return defaultResources;
+  }
+
+  const resources = settings.socialResources || [];
 
   return defaultResources
-    .map((fallback) => resources.find((resource) => resource.type === fallback.type) || fallback)
-    .filter((resource) => Boolean(resource.url));
+    .map((fallback) => {
+      const resource = resources.find((item) => item.type === fallback.type);
+      return resource ? { ...fallback, ...resource } : { ...fallback, url: null };
+    })
+    .filter((resource) => Boolean(resource.url?.trim()));
 }
 
 export function getSocialIconKind(type: SocialResourceType) {

@@ -6,7 +6,7 @@ import { AdminShell } from '../../../components/AdminShell';
 import { apiFetch } from '../../../lib/api';
 import { getDefaultSocialResources } from '../../../lib/social-resources';
 import { useI18n } from '../../../lib/use-i18n';
-import type { SiteSettings, SocialResource, SocialResourceType } from '../../../types';
+import type { SiteSettings, SocialResourceType } from '../../../types';
 
 type SettingsSection = 'contacts' | 'ads' | 'offer' | 'autopublish' | 'reader-resources';
 
@@ -98,10 +98,10 @@ export default function AdminSettingsPage() {
     }
   }
 
-  function updateResource(type: SocialResourceType, field: keyof Pick<SocialResource, 'name' | 'url'>, value: string) {
+  function updateResourceUrl(type: SocialResourceType, value: string) {
     setForm((current) => ({
       ...current,
-      socialResources: current.socialResources.map((resource) => (resource.type === type ? { ...resource, [field]: value } : resource)),
+      socialResources: current.socialResources.map((resource) => (resource.type === type ? { ...resource, url: value } : resource)),
     }));
   }
 
@@ -180,8 +180,8 @@ export default function AdminSettingsPage() {
             <tbody>
               {form.socialResources.map((resource) => (
                 <tr key={resource.type}>
-                  <td><input value={resource.name} onChange={(event) => updateResource(resource.type, 'name', event.target.value)} /></td>
-                  <td><input value={resource.url || ''} onChange={(event) => updateResource(resource.type, 'url', event.target.value)} /></td>
+                  <td><strong>{resource.name}</strong></td>
+                  <td><input value={resource.url || ''} onChange={(event) => updateResourceUrl(resource.type, event.target.value)} /></td>
                 </tr>
               ))}
             </tbody>

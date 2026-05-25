@@ -90,7 +90,7 @@ export class SettingsService {
             VALUES (
               ${randomUUID()},
               ${resource.type}::"SocialResourceType",
-              ${resource.name.trim() || this.getDefaultResourceName(resource.type)},
+              ${this.getDefaultResourceName(resource.type)},
               ${this.nullableTrim(resource.url)},
               NOW()
             )
