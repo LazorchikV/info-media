@@ -127,6 +127,48 @@
     "workflowTitle": "Editorial workflow",
     "workflowText": "1. Create material -> 2. Add SEO -> 3. Insert media into the text -> 4. Publish -> 5. Send to social networks with icons."
   },
+  "settings": {
+    "title": "Settings",
+    "lead": "Choose a settings subsection in the menu and edit only that block.",
+    "menu": {
+      "contacts": "Editorial contacts",
+      "ads": "Advertising",
+      "offer": "Offer",
+      "autopublish": "Auto publishing",
+      "readerResources": "Reader resources"
+    },
+    "descriptions": {
+      "contacts": "Editorial name, email, phone, address and additional contact details.",
+      "ads": "Manage advertising placements and paid advertising terms.",
+      "offer": "Public offer agreement text for the dedicated site page.",
+      "autopublish": "Resources where the API will send auto publications",
+      "readerResources": "Public Facebook, Instagram, Telegram and LinkedIn links for the footer and reader block."
+    },
+    "fields": {
+      "editorialName": "Editorial name",
+      "address": "Address",
+      "contactsInfo": "Contacts and additional information",
+      "adsEnabled": "Show advertising placements on the site",
+      "adSidebarTitle": "Sidebar advertising block",
+      "adInFeedTitle": "In-feed advertising",
+      "adArticleTitle": "In-article advertising",
+      "paidAdsInfo": "Paid advertising terms description",
+      "publicOfferText": "Agreement text",
+      "autoFacebookPageId": "Facebook page ID or username",
+      "autoInstagramBusinessAccountId": "Instagram business account ID",
+      "autoTelegramChannelId": "Telegram channel ID or t.me link",
+      "autoLinkedInAuthorUrn": "LinkedIn author URN",
+      "resourceName": "Resource name",
+      "resourceUrl": "Resource link"
+    },
+    "messages": {
+      "loadError": "Failed to load settings",
+      "saveError": "Failed to save settings",
+      "saved": "Settings saved",
+      "saving": "Saving...",
+      "save": "Save settings"
+    }
+  },
   "status": {
     "PUBLISHED": "Published",
     "DRAFT": "Draft",

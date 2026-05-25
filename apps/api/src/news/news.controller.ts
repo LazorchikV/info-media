@@ -84,4 +84,9 @@ export class AdminNewsController {
   postInstagram(@Param('id') id: string) {
     return this.news.postToInstagram(id);
   }
+
+  @Post(':id/post-linkedin')
+  postLinkedIn(@Param('id') id: string) {
+    return this.news.postToLinkedIn(id);
+  }
 }

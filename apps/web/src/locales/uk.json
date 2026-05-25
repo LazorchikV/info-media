@@ -127,6 +127,48 @@
     "workflowTitle": "Робочий процес редакції",
     "workflowText": "1. Створити матеріал -> 2. Додати SEO -> 3. Вставити медіа в текст -> 4. Опублікувати -> 5. Надіслати в соцмережі іконками."
   },
+  "settings": {
+    "title": "Налаштування",
+    "lead": "Оберіть підрозділ у меню налаштувань і редагуйте тільки потрібний блок.",
+    "menu": {
+      "contacts": "Контакти редакції",
+      "ads": "Реклама",
+      "offer": "Оферта",
+      "autopublish": "Автопублікації",
+      "readerResources": "Ресурси для читачів"
+    },
+    "descriptions": {
+      "contacts": "Назва редакції, email, телефон, адреса та додаткова контактна інформація.",
+      "ads": "Керування рекламними місцями та описом умов платної реклами.",
+      "offer": "Текст договору публічної оферти для окремої сторінки сайту.",
+      "autopublish": "Ресурси, на які API буде відправляти автопублікації",
+      "readerResources": "Публічні Facebook, Instagram, Telegram та LinkedIn посилання для footer і блоку для читачів."
+    },
+    "fields": {
+      "editorialName": "Назва редакції",
+      "address": "Адреса",
+      "contactsInfo": "Контакти та інша інформація",
+      "adsEnabled": "Показувати рекламні місця на сайті",
+      "adSidebarTitle": "Боковий рекламний блок",
+      "adInFeedTitle": "Реклама у стрічці",
+      "adArticleTitle": "Реклама в статті",
+      "paidAdsInfo": "Опис умов платної реклами",
+      "publicOfferText": "Текст договору",
+      "autoFacebookPageId": "Facebook page ID або username",
+      "autoInstagramBusinessAccountId": "Instagram business account ID",
+      "autoTelegramChannelId": "Telegram channel ID або t.me посилання",
+      "autoLinkedInAuthorUrn": "LinkedIn author URN",
+      "resourceName": "Назва ресурсу",
+      "resourceUrl": "Посилання на ресурс"
+    },
+    "messages": {
+      "loadError": "Не вдалося завантажити налаштування",
+      "saveError": "Не вдалося зберегти налаштування",
+      "saved": "Налаштування збережено",
+      "saving": "Збереження...",
+      "save": "Зберегти налаштування"
+    }
+  },
   "status": {
     "PUBLISHED": "Опубліковано",
     "DRAFT": "Чернетка",

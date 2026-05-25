@@ -1,4 +1,22 @@
-import { IsBoolean, IsOptional, IsString, MaxLength } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsArray, IsBoolean, IsIn, IsOptional, IsString, MaxLength, ValidateNested } from 'class-validator';
+
+const socialResourceTypes = ['FACEBOOK', 'INSTAGRAM', 'TELEGRAM', 'LINKEDIN'] as const;
+
+export class UpdateSocialResourceDto {
+  @IsString()
+  @IsIn(socialResourceTypes)
+  type!: (typeof socialResourceTypes)[number];
+
+  @IsString()
+  @MaxLength(80)
+  name!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  url?: string;
+}
 
 export class UpdateSettingsDto {
   @IsOptional()
@@ -54,4 +72,30 @@ export class UpdateSettingsDto {
   @IsString()
   @MaxLength(5000)
   paidAdsInfo?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(180)
+  autoFacebookPageId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(180)
+  autoInstagramBusinessAccountId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(180)
+  autoTelegramChannelId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(220)
+  autoLinkedInAuthorUrn?: string;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => UpdateSocialResourceDto)
+  socialResources?: UpdateSocialResourceDto[];
 }

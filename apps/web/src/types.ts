@@ -3,6 +3,14 @@ export type NewsStatus = 'DRAFT' | 'PUBLISHED';
 export type ReportStatus = 'PENDING' | 'IN_PROGRESS' | 'PROCESSED' | 'REJECTED';
 export type Lang = 'uk' | 'en' | (string & {});
 export type NewsCategory = string;
+export type SocialResourceType = 'FACEBOOK' | 'INSTAGRAM' | 'TELEGRAM' | 'LINKEDIN';
+
+export type SocialResource = {
+  id?: string;
+  type: SocialResourceType;
+  name: string;
+  url: string | null;
+};
 
 export type User = {
   id: string;
@@ -41,6 +49,7 @@ export type News = {
   fbPostId: string | null;
   tgMessageId: string | null;
   instagramMediaId: string | null;
+  linkedinPostId: string | null;
   createdAt: string;
   updatedAt: string;
   author?: {
@@ -84,6 +93,11 @@ export type SiteSettings = {
   adInFeedTitle: string;
   adArticleTitle: string;
   paidAdsInfo: string | null;
+  autoFacebookPageId: string | null;
+  autoInstagramBusinessAccountId: string | null;
+  autoTelegramChannelId: string | null;
+  autoLinkedInAuthorUrn: string | null;
+  socialResources: SocialResource[];
   createdAt: string;
   updatedAt: string;
 };

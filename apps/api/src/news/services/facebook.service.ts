@@ -1,19 +1,26 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { News } from '@prisma/client';
+import { PrismaService } from '../../prisma/prisma.service';
 import { getPrimaryExcerpt, getPrimaryTitle, getPublicNewsUrl } from './social.utils';
 
 @Injectable()
 export class FacebookService {
-  constructor(@Inject(ConfigService) private readonly config: ConfigService) {}
+  constructor(
+    @Inject(ConfigService) private readonly config: ConfigService,
+    @Inject(PrismaService) private readonly prisma: PrismaService,
+  ) {}
 
   async postNews(news: News) {
-    const pageId = this.config.get<string>('FACEBOOK_PAGE_ID');
+    const [settings] = await this.prisma.$queryRaw<Array<{ autoFacebookPageId: string | null }>>`
+      SELECT "autoFacebookPageId" FROM "SiteSettings" WHERE "id" = 'default'
+    `;
+    const pageId = settings?.autoFacebookPageId || this.config.get<string>('FACEBOOK_PAGE_ID');
     const accessToken = this.config.get<string>('FACEBOOK_PAGE_ACCESS_TOKEN');
     const graphVersion = this.config.get<string>('META_GRAPH_VERSION') || 'v25.0';
 
     if (!pageId || !accessToken) {
-      throw new BadRequestException('Facebook не налаштований: FACEBOOK_PAGE_ID або FACEBOOK_PAGE_ACCESS_TOKEN порожні');
+      throw new BadRequestException('Facebook не налаштований: FACEBOOK_PAGE_ACCESS_TOKEN порожній або Facebook page ID не заданий в БД');
     }
 
     const siteUrl = this.config.get<string>('FRONTEND_URL') || 'http://localhost:3000';

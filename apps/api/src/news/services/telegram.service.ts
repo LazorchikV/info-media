@@ -1,6 +1,7 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { News } from '@prisma/client';
+import { PrismaService } from '../../prisma/prisma.service';
 import { getPrimaryExcerpt, getPrimaryTitle, getPublicNewsUrl } from './social.utils';
 
 const READ_NEWS_TEXT = '\u0427\u0438\u0442\u0430\u0442\u0438 \u043D\u043E\u0432\u0438\u043D\u0443';
@@ -9,15 +10,21 @@ const WATCH_VIDEO_TEXT = '\u0414\u0438\u0432\u0438\u0442\u0438\u0441\u044F \u043
 
 @Injectable()
 export class TelegramService {
-  constructor(@Inject(ConfigService) private readonly config: ConfigService) {}
+  constructor(
+    @Inject(ConfigService) private readonly config: ConfigService,
+    @Inject(PrismaService) private readonly prisma: PrismaService,
+  ) {}
 
   async postNews(news: News) {
     const token = this.config.get<string>('TELEGRAM_BOT_TOKEN');
-    const channelId = this.config.get<string>('TELEGRAM_CHANNEL_ID');
+    const [settings] = await this.prisma.$queryRaw<Array<{ autoTelegramChannelId: string | null }>>`
+      SELECT "autoTelegramChannelId" FROM "SiteSettings" WHERE "id" = 'default'
+    `;
+    const channelId = settings?.autoTelegramChannelId || this.config.get<string>('TELEGRAM_CHANNEL_ID');
 
     if (!token || !channelId) {
       throw new BadRequestException(
-        'Telegram \u043D\u0435 \u043D\u0430\u043B\u0430\u0448\u0442\u043E\u0432\u0430\u043D\u0438\u0439: TELEGRAM_BOT_TOKEN \u0430\u0431\u043E TELEGRAM_CHANNEL_ID \u043F\u043E\u0440\u043E\u0436\u043D\u0456',
+        'Telegram \u043D\u0435 \u043D\u0430\u043B\u0430\u0448\u0442\u043E\u0432\u0430\u043D\u0438\u0439: TELEGRAM_BOT_TOKEN \u043F\u043E\u0440\u043E\u0436\u043D\u0456\u0439 \u0430\u0431\u043E Telegram channel \u043D\u0435 \u0437\u0430\u0434\u0430\u043D\u0438\u0439 \u0432 \u0411\u0414',
       );
     }
 

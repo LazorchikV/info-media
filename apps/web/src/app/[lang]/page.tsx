@@ -4,7 +4,8 @@ import { NewsListWithCategoryFilter } from '../../components/NewsListWithCategor
 import { SocialIconButton } from '../../components/SocialIconButton';
 import { publicFetch } from '../../lib/api';
 import { createTranslator, getMessages } from '../../lib/i18n';
-import type { Lang, News, NewsCategory } from '../../types';
+import { getReaderSocialResources, getSocialIconKind } from '../../lib/social-resources';
+import type { Lang, News, NewsCategory, SiteSettings } from '../../types';
 
 async function getNews() {
   try {
@@ -22,11 +23,20 @@ async function getCategories() {
   }
 }
 
+async function getSettings() {
+  try {
+    return await publicFetch<SiteSettings>('/settings/public');
+  } catch {
+    return null;
+  }
+}
+
 export default async function LocalizedHomePage({ params }: { params: Promise<{ lang: Lang }> }) {
   const { lang } = await params;
-  const [news, categories, messages] = await Promise.all([getNews(), getCategories(), getMessages(lang)]);
+  const [news, categories, settings, messages] = await Promise.all([getNews(), getCategories(), getSettings(), getMessages(lang)]);
   const t = createTranslator(messages);
   const prefix = `/${lang}`;
+  const socialResources = getReaderSocialResources(settings);
 
   return (
     <div className="container page">
@@ -46,10 +56,9 @@ export default async function LocalizedHomePage({ params }: { params: Promise<{ 
           <h2>{t('home.readerTitle')}</h2>
           <p>{t('home.readerText')}</p>
           <div className="actions-row">
-            <SocialIconButton kind="facebook" href="https://www.facebook.com/" title="Facebook" />
-            <SocialIconButton kind="telegram" href="https://t.me/" title="Telegram" />
-            <SocialIconButton kind="instagram" href="https://www.instagram.com/" title="Instagram" />
-            <SocialIconButton kind="linkedin" href="https://www.linkedin.com/" title="LinkedIn" />
+            {socialResources.map((resource) => (
+              <SocialIconButton key={resource.type} kind={getSocialIconKind(resource.type)} href={resource.url || undefined} title={resource.name} />
+            ))}
             <SocialIconButton kind="copy" href={prefix} title={t('common.copyLink')} />
           </div>
           <div className="grid" style={{ marginTop: 38 }}>

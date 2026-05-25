@@ -24,6 +24,13 @@ enum ReportStatus {
   REJECTED
 }
 
+enum SocialResourceType {
+  FACEBOOK
+  INSTAGRAM
+  TELEGRAM
+  LINKEDIN
+}
+
 model User {
   id           String       @id @default(cuid())
   email        String       @unique
@@ -59,6 +66,7 @@ model News {
   fbPostId         String?
   tgMessageId      String?
   instagramMediaId String?
+  linkedinPostId   String?
   createdAt        DateTime   @default(now())
   updatedAt        DateTime   @updatedAt
 
@@ -98,6 +106,19 @@ model SiteSettings {
   adInFeedTitle       String   @default("In-feed реклама між новинами")
   adArticleTitle      String   @default("In-article рекламний блок")
   paidAdsInfo         String?  @db.Text
+  autoFacebookPageId  String?
+  autoInstagramBusinessAccountId String?
+  autoTelegramChannelId String?
+  autoLinkedInAuthorUrn String?
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
+}
+
+model SocialResource {
+  id        String             @id @default(cuid())
+  type      SocialResourceType @unique
+  name      String
+  url       String?
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
 }

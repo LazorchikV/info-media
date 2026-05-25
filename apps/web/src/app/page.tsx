@@ -4,7 +4,8 @@ import { NewsListWithCategoryFilter } from '../components/NewsListWithCategoryFi
 import { SocialIconButton } from '../components/SocialIconButton';
 import { publicFetch } from '../lib/api';
 import { createTranslator, getMessages } from '../lib/i18n';
-import type { News, NewsCategory } from '../types';
+import { getReaderSocialResources, getSocialIconKind } from '../lib/social-resources';
+import type { News, NewsCategory, SiteSettings } from '../types';
 
 async function getNews() {
   try {
@@ -22,9 +23,18 @@ async function getCategories() {
   }
 }
 
+async function getSettings() {
+  try {
+    return await publicFetch<SiteSettings>('/settings/public');
+  } catch {
+    return null;
+  }
+}
+
 export default async function HomePage() {
-  const [news, categories, messages] = await Promise.all([getNews(), getCategories(), getMessages('uk')]);
+  const [news, categories, settings, messages] = await Promise.all([getNews(), getCategories(), getSettings(), getMessages('uk')]);
   const t = createTranslator(messages);
+  const socialResources = getReaderSocialResources(settings);
 
   return (
     <div className="container page">
@@ -44,10 +54,9 @@ export default async function HomePage() {
           <h2>{t('home.readerTitle')}</h2>
           <p>{t('home.readerText')}</p>
           <div className="actions-row">
-            <SocialIconButton kind="facebook" href="https://www.facebook.com/" title="Facebook" />
-            <SocialIconButton kind="telegram" href="https://t.me/" title="Telegram" />
-            <SocialIconButton kind="instagram" href="https://www.instagram.com/" title="Instagram" />
-            <SocialIconButton kind="linkedin" href="https://www.linkedin.com/" title="LinkedIn" />
+            {socialResources.map((resource) => (
+              <SocialIconButton key={resource.type} kind={getSocialIconKind(resource.type)} href={resource.url || undefined} title={resource.name} />
+            ))}
             <SocialIconButton kind="copy" href="/" title={t('common.copyLink')} />
           </div>
           <div className="grid" style={{ marginTop: 38 }}>

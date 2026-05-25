@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { getLocalePrefixFromPathname } from '../lib/i18n';
 import { publicFetch } from '../lib/api';
+import { getReaderSocialResources, getSocialIconKind } from '../lib/social-resources';
 import { useI18n } from '../lib/use-i18n';
 import type { SiteSettings } from '../types';
 import { SocialIconButton } from './SocialIconButton';
@@ -17,14 +18,33 @@ export function Footer() {
   const [settings, setSettings] = useState<SiteSettings | null>(null);
 
   useEffect(() => {
-    publicFetch<SiteSettings>('/settings/public').then(setSettings).catch(() => undefined);
-  }, []);
+    let active = true;
+
+    function loadSettings() {
+      publicFetch<SiteSettings>('/settings/public')
+        .then((nextSettings) => {
+          if (active) {
+            setSettings(nextSettings);
+          }
+        })
+        .catch(() => undefined);
+    }
+
+    loadSettings();
+    window.addEventListener('settings-updated', loadSettings);
+
+    return () => {
+      active = false;
+      window.removeEventListener('settings-updated', loadSettings);
+    };
+  }, [pathname]);
 
   const customContacts = settings?.contacts
     ?.split('\n')
     .map((line) => line.trim())
     .filter(Boolean) || [];
   const hasContacts = Boolean(settings?.contactEmail || settings?.contactPhone || settings?.address || customContacts.length);
+  const socialResources = getReaderSocialResources(settings);
 
   const nav = isAdmin
     ? [
@@ -74,10 +94,9 @@ export function Footer() {
         </p>
         <strong>{t('footer.socials')}</strong>
         <div className="footer-socials">
-          <SocialIconButton kind="facebook" href="https://www.facebook.com/" title="Facebook" size="small" />
-          <SocialIconButton kind="telegram" href="https://t.me/" title="Telegram" size="small" />
-          <SocialIconButton kind="instagram" href="https://www.instagram.com/" title="Instagram" size="small" />
-          <SocialIconButton kind="linkedin" href="https://www.linkedin.com/" title="LinkedIn" size="small" />
+          {socialResources.map((resource) => (
+            <SocialIconButton key={resource.type} kind={getSocialIconKind(resource.type)} href={resource.url || undefined} title={resource.name} size="small" />
+          ))}
           <SocialIconButton kind="copy" title={t('common.copyLink')} size="small" onClick={() => navigator.clipboard.writeText(window.location.href)} />
         </div>
       </div>

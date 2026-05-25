@@ -697,6 +697,11 @@ input[type='file'] {
   gap: 16px;
 }
 
+.admin-nav-item {
+  display: grid;
+  gap: 8px;
+}
+
 .admin-sidebar a {
   display: grid;
   grid-template-columns: 28px 1fr;
@@ -713,6 +718,71 @@ input[type='file'] {
   background: var(--primary);
   color: white;
   font-weight: 800;
+}
+
+.admin-subnav {
+  display: grid;
+  gap: 8px;
+  padding: 4px 0 2px 22px;
+}
+
+.admin-subnav a {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #cfe6ff;
+  font-size: 13px;
+}
+
+.admin-subnav a.active {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: white;
+  color: var(--brand);
+  font-weight: 800;
+}
+
+.settings-section {
+  display: grid;
+  gap: 24px;
+}
+
+.settings-table input {
+  width: 100%;
+}
+
+.settings-section-header {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-section-header > span {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: var(--brand);
+  color: white;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.settings-section-header h2 {
+  margin: 0;
+}
+
+.settings-section-header p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .admin-content { min-width: 0; }

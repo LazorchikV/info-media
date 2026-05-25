@@ -5,6 +5,7 @@ import { CreateNewsDto } from './dto/create-news.dto';
 import { UpdateNewsDto } from './dto/update-news.dto';
 import { FacebookService } from './services/facebook.service';
 import { InstagramService } from './services/instagram.service';
+import { LinkedInService } from './services/linkedin.service';
 import { TelegramService } from './services/telegram.service';
 
 @Injectable()
@@ -14,6 +15,7 @@ export class NewsService {
     @Inject(TelegramService) private readonly telegram: TelegramService,
     @Inject(FacebookService) private readonly facebook: FacebookService,
     @Inject(InstagramService) private readonly instagram: InstagramService,
+    @Inject(LinkedInService) private readonly linkedin: LinkedInService,
   ) {}
 
   async listPublished() {
@@ -308,6 +310,24 @@ export class NewsService {
         instagramMediaId: String(result.id ?? result.media_id ?? ''),
       },
     });
+
+    return result;
+  }
+
+  async postToLinkedIn(id: string) {
+    const news = await this.findAdminById(id);
+
+    if (news.status !== NewsStatus.PUBLISHED) {
+      throw new BadRequestException('Спочатку опублікуйте новину');
+    }
+
+    const result = await this.linkedin.postNews(news);
+
+    await this.prisma.$executeRaw`
+      UPDATE "News"
+      SET "linkedinPostId" = ${String(result.id ?? '')}, "updatedAt" = NOW()
+      WHERE "id" = ${id}
+    `;
 
     return result;
   }

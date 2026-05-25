@@ -95,7 +95,7 @@ export default function AdminNewsPage() {
                           <SocialIconButton kind="facebook" title="Facebook" size="small" onClick={() => action(`/admin/news/${item.id}/post-facebook`, 'Відправлено у Facebook')} />
                           <SocialIconButton kind="telegram" title="Telegram" size="small" onClick={() => action(`/admin/news/${item.id}/post-telegram`, 'Відправлено в Telegram')} />
                           <SocialIconButton kind="instagram" title="Instagram" size="small" onClick={() => action(`/admin/news/${item.id}/post-instagram`, 'Відправлено в Instagram')} />
-                          <SocialIconButton kind="linkedin" title="LinkedIn" size="small" />
+                          <SocialIconButton kind="linkedin" title="LinkedIn" size="small" onClick={() => action(`/admin/news/${item.id}/post-linkedin`, 'Відправлено в LinkedIn')} />
                           <SocialIconButton kind="copy" title="Опублікувати" size="small" onClick={() => action(`/admin/news/${item.id}/publish`, 'Новину опубліковано')} />
                         </div>
                       </td>
