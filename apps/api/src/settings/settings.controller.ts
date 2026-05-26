@@ -12,7 +12,7 @@ export class SettingsController {
   @Public()
   @Get('public')
   getPublic() {
-    return this.settings.get();
+    return this.settings.getPublic();
   }
 
   @Roles(Role.ADMIN)

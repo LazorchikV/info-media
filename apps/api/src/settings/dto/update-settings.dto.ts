@@ -80,8 +80,36 @@ export class UpdateSettingsDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(120)
+  autoFacebookIntegrationName?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  autoFacebookAccessToken?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  deleteAutoFacebookAccessToken?: boolean;
+
+  @IsOptional()
+  @IsString()
   @MaxLength(180)
   autoInstagramBusinessAccountId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  autoInstagramIntegrationName?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  autoInstagramAccessToken?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  deleteAutoInstagramAccessToken?: boolean;
 
   @IsOptional()
   @IsString()
@@ -90,8 +118,36 @@ export class UpdateSettingsDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(120)
+  autoTelegramBotName?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  autoTelegramBotToken?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  deleteAutoTelegramBotToken?: boolean;
+
+  @IsOptional()
+  @IsString()
   @MaxLength(220)
   autoLinkedInAuthorUrn?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  autoLinkedInIntegrationName?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  autoLinkedInAccessToken?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  deleteAutoLinkedInAccessToken?: boolean;
 
   @IsOptional()
   @IsArray()

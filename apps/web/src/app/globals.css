@@ -754,6 +754,39 @@ input[type='file'] {
   width: 100%;
 }
 
+.autopublish-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.credential-panel {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.credential-panel-header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.credential-panel-header h3 {
+  margin: 0;
+}
+
+.credential-token {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  word-break: break-all;
+}
+
 .settings-section-header {
   display: grid;
   grid-template-columns: 54px minmax(0, 1fr);

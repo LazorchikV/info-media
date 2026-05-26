@@ -158,6 +158,12 @@
       "autoInstagramBusinessAccountId": "Instagram business account ID",
       "autoTelegramChannelId": "Telegram channel ID або t.me посилання",
       "autoLinkedInAuthorUrn": "LinkedIn author URN",
+      "integrationName": "Назва інтеграції",
+      "botName": "Назва бота",
+      "accessToken": "Access token",
+      "botToken": "Bot token",
+      "deleteToken": "Видалити токен",
+      "tokenNotAdded": "Токен не додано",
       "resourceName": "Назва ресурсу",
       "resourceUrl": "Посилання на ресурс"
     },

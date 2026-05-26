@@ -12,11 +12,11 @@ export class InstagramService {
   ) {}
 
   async postNews(news: News) {
-    const [settings] = await this.prisma.$queryRaw<Array<{ autoInstagramBusinessAccountId: string | null }>>`
-      SELECT "autoInstagramBusinessAccountId" FROM "SiteSettings" WHERE "id" = 'default'
+    const [settings] = await this.prisma.$queryRaw<Array<{ autoInstagramBusinessAccountId: string | null; autoInstagramAccessToken: string | null }>>`
+      SELECT "autoInstagramBusinessAccountId", "autoInstagramAccessToken" FROM "SiteSettings" WHERE "id" = 'default'
     `;
     const accountId = settings?.autoInstagramBusinessAccountId || this.config.get<string>('INSTAGRAM_BUSINESS_ACCOUNT_ID');
-    const accessToken = this.config.get<string>('INSTAGRAM_ACCESS_TOKEN') || this.config.get<string>('FACEBOOK_PAGE_ACCESS_TOKEN');
+    const accessToken = settings?.autoInstagramAccessToken || this.config.get<string>('INSTAGRAM_ACCESS_TOKEN') || this.config.get<string>('FACEBOOK_PAGE_ACCESS_TOKEN');
     const graphVersion = this.config.get<string>('META_GRAPH_VERSION') || 'v25.0';
 
     if (!accountId || !accessToken) {

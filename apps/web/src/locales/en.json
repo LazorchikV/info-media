@@ -158,6 +158,12 @@
       "autoInstagramBusinessAccountId": "Instagram business account ID",
       "autoTelegramChannelId": "Telegram channel ID or t.me link",
       "autoLinkedInAuthorUrn": "LinkedIn author URN",
+      "integrationName": "Integration name",
+      "botName": "Bot name",
+      "accessToken": "Access token",
+      "botToken": "Bot token",
+      "deleteToken": "Delete token",
+      "tokenNotAdded": "Token is not added",
       "resourceName": "Resource name",
       "resourceUrl": "Resource link"
     },

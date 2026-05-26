@@ -27,9 +27,25 @@ const fallback: SiteSettings = {
   adArticleTitle: 'In-article рекламний блок',
   paidAdsInfo: '',
   autoFacebookPageId: '',
+  autoFacebookIntegrationName: '',
+  autoFacebookAccessToken: '',
+  autoFacebookAccessTokenMasked: null,
+  deleteAutoFacebookAccessToken: false,
   autoInstagramBusinessAccountId: '',
+  autoInstagramIntegrationName: '',
+  autoInstagramAccessToken: '',
+  autoInstagramAccessTokenMasked: null,
+  deleteAutoInstagramAccessToken: false,
   autoTelegramChannelId: '',
+  autoTelegramBotName: '',
+  autoTelegramBotToken: '',
+  autoTelegramBotTokenMasked: null,
+  deleteAutoTelegramBotToken: false,
   autoLinkedInAuthorUrn: '',
+  autoLinkedInIntegrationName: '',
+  autoLinkedInAccessToken: '',
+  autoLinkedInAccessTokenMasked: null,
+  deleteAutoLinkedInAccessToken: false,
   socialResources: defaultResources,
   createdAt: '',
   updatedAt: '',
@@ -38,6 +54,14 @@ const fallback: SiteSettings = {
 function withDefaultResources(settings: SiteSettings): SiteSettings {
   return {
     ...settings,
+    autoFacebookAccessToken: '',
+    deleteAutoFacebookAccessToken: false,
+    autoInstagramAccessToken: '',
+    deleteAutoInstagramAccessToken: false,
+    autoTelegramBotToken: '',
+    deleteAutoTelegramBotToken: false,
+    autoLinkedInAccessToken: '',
+    deleteAutoLinkedInAccessToken: false,
     socialResources: defaultResources.map((fallbackResource) => ({
       ...fallbackResource,
       ...(settings.socialResources || []).find((resource) => resource.type === fallbackResource.type),
@@ -48,6 +72,28 @@ function withDefaultResources(settings: SiteSettings): SiteSettings {
 function getSectionFromHash(hash: string): SettingsSection {
   const next = hash.replace('#', '') as SettingsSection;
   return sectionIds.includes(next) ? next : 'contacts';
+}
+
+function buildSettingsPayload(settings: SiteSettings) {
+  const {
+    id,
+    createdAt,
+    updatedAt,
+    autoFacebookAccessTokenMasked,
+    autoInstagramAccessTokenMasked,
+    autoTelegramBotTokenMasked,
+    autoLinkedInAccessTokenMasked,
+    ...payload
+  } = settings;
+
+  return {
+    ...payload,
+    socialResources: settings.socialResources.map((resource) => ({
+      type: resource.type,
+      name: resource.name,
+      url: resource.url,
+    })),
+  };
 }
 
 export default function AdminSettingsPage() {
@@ -87,7 +133,7 @@ export default function AdminSettingsPage() {
     setError('');
     setSaving(true);
     try {
-      const updated = await apiFetch<SiteSettings>('/settings', { method: 'PATCH', body: JSON.stringify(form) });
+      const updated = await apiFetch<SiteSettings>('/settings', { method: 'PATCH', body: JSON.stringify(buildSettingsPayload(form)) });
       setForm(withDefaultResources(updated));
       window.dispatchEvent(new Event('settings-updated'));
       setMessage(t('settings.messages.saved'));
@@ -154,13 +200,30 @@ export default function AdminSettingsPage() {
       return (
         <section className="settings-section">
           <SectionHeader icon="↗" title={t('settings.menu.autopublish')} description={t('settings.descriptions.autopublish')} />
-          <div className="grid two">
-            <label>{t('settings.fields.autoFacebookPageId')}<input value={form.autoFacebookPageId || ''} onChange={(event) => setForm((current) => ({ ...current, autoFacebookPageId: event.target.value }))} /></label>
-            <label>{t('settings.fields.autoInstagramBusinessAccountId')}<input value={form.autoInstagramBusinessAccountId || ''} onChange={(event) => setForm((current) => ({ ...current, autoInstagramBusinessAccountId: event.target.value }))} /></label>
-          </div>
-          <div className="grid two">
-            <label>{t('settings.fields.autoTelegramChannelId')}<input value={form.autoTelegramChannelId || ''} onChange={(event) => setForm((current) => ({ ...current, autoTelegramChannelId: event.target.value }))} /></label>
-            <label>{t('settings.fields.autoLinkedInAuthorUrn')}<input value={form.autoLinkedInAuthorUrn || ''} onChange={(event) => setForm((current) => ({ ...current, autoLinkedInAuthorUrn: event.target.value }))} /></label>
+          <div className="autopublish-grid">
+            <CredentialPanel title="Facebook" tokenMasked={form.autoFacebookAccessTokenMasked} deleteLabel={t('settings.fields.deleteToken')} emptyLabel={t('settings.fields.tokenNotAdded')} onDelete={() => setForm((current) => ({ ...current, deleteAutoFacebookAccessToken: true, autoFacebookAccessToken: '', autoFacebookAccessTokenMasked: null }))}>
+              <label>{t('settings.fields.autoFacebookPageId')}<input value={form.autoFacebookPageId || ''} onChange={(event) => setForm((current) => ({ ...current, autoFacebookPageId: event.target.value }))} /></label>
+              <label>{t('settings.fields.integrationName')}<input value={form.autoFacebookIntegrationName || ''} onChange={(event) => setForm((current) => ({ ...current, autoFacebookIntegrationName: event.target.value }))} /></label>
+              <label>{t('settings.fields.accessToken')}<input type="password" value={form.autoFacebookAccessToken || ''} onChange={(event) => setForm((current) => ({ ...current, autoFacebookAccessToken: event.target.value, deleteAutoFacebookAccessToken: false }))} /></label>
+            </CredentialPanel>
+
+            <CredentialPanel title="Instagram" tokenMasked={form.autoInstagramAccessTokenMasked} deleteLabel={t('settings.fields.deleteToken')} emptyLabel={t('settings.fields.tokenNotAdded')} onDelete={() => setForm((current) => ({ ...current, deleteAutoInstagramAccessToken: true, autoInstagramAccessToken: '', autoInstagramAccessTokenMasked: null }))}>
+              <label>{t('settings.fields.autoInstagramBusinessAccountId')}<input value={form.autoInstagramBusinessAccountId || ''} onChange={(event) => setForm((current) => ({ ...current, autoInstagramBusinessAccountId: event.target.value }))} /></label>
+              <label>{t('settings.fields.integrationName')}<input value={form.autoInstagramIntegrationName || ''} onChange={(event) => setForm((current) => ({ ...current, autoInstagramIntegrationName: event.target.value }))} /></label>
+              <label>{t('settings.fields.accessToken')}<input type="password" value={form.autoInstagramAccessToken || ''} onChange={(event) => setForm((current) => ({ ...current, autoInstagramAccessToken: event.target.value, deleteAutoInstagramAccessToken: false }))} /></label>
+            </CredentialPanel>
+
+            <CredentialPanel title="Telegram" tokenMasked={form.autoTelegramBotTokenMasked} deleteLabel={t('settings.fields.deleteToken')} emptyLabel={t('settings.fields.tokenNotAdded')} onDelete={() => setForm((current) => ({ ...current, deleteAutoTelegramBotToken: true, autoTelegramBotToken: '', autoTelegramBotTokenMasked: null }))}>
+              <label>{t('settings.fields.autoTelegramChannelId')}<input value={form.autoTelegramChannelId || ''} onChange={(event) => setForm((current) => ({ ...current, autoTelegramChannelId: event.target.value }))} /></label>
+              <label>{t('settings.fields.botName')}<input value={form.autoTelegramBotName || ''} onChange={(event) => setForm((current) => ({ ...current, autoTelegramBotName: event.target.value }))} /></label>
+              <label>{t('settings.fields.botToken')}<input type="password" value={form.autoTelegramBotToken || ''} onChange={(event) => setForm((current) => ({ ...current, autoTelegramBotToken: event.target.value, deleteAutoTelegramBotToken: false }))} /></label>
+            </CredentialPanel>
+
+            <CredentialPanel title="LinkedIn" tokenMasked={form.autoLinkedInAccessTokenMasked} deleteLabel={t('settings.fields.deleteToken')} emptyLabel={t('settings.fields.tokenNotAdded')} onDelete={() => setForm((current) => ({ ...current, deleteAutoLinkedInAccessToken: true, autoLinkedInAccessToken: '', autoLinkedInAccessTokenMasked: null }))}>
+              <label>{t('settings.fields.autoLinkedInAuthorUrn')}<input value={form.autoLinkedInAuthorUrn || ''} onChange={(event) => setForm((current) => ({ ...current, autoLinkedInAuthorUrn: event.target.value }))} /></label>
+              <label>{t('settings.fields.integrationName')}<input value={form.autoLinkedInIntegrationName || ''} onChange={(event) => setForm((current) => ({ ...current, autoLinkedInIntegrationName: event.target.value }))} /></label>
+              <label>{t('settings.fields.accessToken')}<input type="password" value={form.autoLinkedInAccessToken || ''} onChange={(event) => setForm((current) => ({ ...current, autoLinkedInAccessToken: event.target.value, deleteAutoLinkedInAccessToken: false }))} /></label>
+            </CredentialPanel>
           </div>
         </section>
       );
@@ -217,6 +280,19 @@ function SectionHeader({ icon, title, description }: { icon: string; title: stri
         <h2>{title}</h2>
         <p>{description}</p>
       </div>
+    </div>
+  );
+}
+
+function CredentialPanel({ children, deleteLabel, emptyLabel, onDelete, title, tokenMasked }: { children: ReactNode; deleteLabel: string; emptyLabel: string; onDelete: () => void; title: string; tokenMasked?: string | null }) {
+  return (
+    <div className="credential-panel">
+      <div className="credential-panel-header">
+        <h3>{title}</h3>
+        {tokenMasked && <button className="button danger small" type="button" onClick={onDelete}>{deleteLabel}</button>}
+      </div>
+      <p className="credential-token">{tokenMasked ? `Token: ${tokenMasked}` : emptyLabel}</p>
+      <div className="grid">{children}</div>
     </div>
   );
 }

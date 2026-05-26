@@ -12,11 +12,11 @@ export class LinkedInService {
   ) {}
 
   async postNews(news: News) {
-    const [settings] = await this.prisma.$queryRaw<Array<{ autoLinkedInAuthorUrn: string | null }>>`
-      SELECT "autoLinkedInAuthorUrn" FROM "SiteSettings" WHERE "id" = 'default'
+    const [settings] = await this.prisma.$queryRaw<Array<{ autoLinkedInAuthorUrn: string | null; autoLinkedInAccessToken: string | null }>>`
+      SELECT "autoLinkedInAuthorUrn", "autoLinkedInAccessToken" FROM "SiteSettings" WHERE "id" = 'default'
     `;
     const author = settings?.autoLinkedInAuthorUrn || this.config.get<string>('LINKEDIN_AUTHOR_URN');
-    const accessToken = this.config.get<string>('LINKEDIN_ACCESS_TOKEN');
+    const accessToken = settings?.autoLinkedInAccessToken || this.config.get<string>('LINKEDIN_ACCESS_TOKEN');
 
     if (!author || !accessToken) {
       throw new BadRequestException('LinkedIn не налаштований: LINKEDIN_ACCESS_TOKEN порожній або author URN не заданий в БД');

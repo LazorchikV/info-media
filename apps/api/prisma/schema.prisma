@@ -107,9 +107,17 @@ model SiteSettings {
   adArticleTitle      String   @default("In-article рекламний блок")
   paidAdsInfo         String?  @db.Text
   autoFacebookPageId  String?
+  autoFacebookIntegrationName String?
+  autoFacebookAccessToken String? @db.Text
   autoInstagramBusinessAccountId String?
+  autoInstagramIntegrationName String?
+  autoInstagramAccessToken String? @db.Text
   autoTelegramChannelId String?
+  autoTelegramBotName String?
+  autoTelegramBotToken String? @db.Text
   autoLinkedInAuthorUrn String?
+  autoLinkedInIntegrationName String?
+  autoLinkedInAccessToken String? @db.Text
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
 }

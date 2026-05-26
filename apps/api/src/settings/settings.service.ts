@@ -15,9 +15,17 @@ type SocialResourceRow = {
 
 type AutopublishSettingsRow = {
   autoFacebookPageId: string | null;
+  autoFacebookIntegrationName: string | null;
+  autoFacebookAccessToken: string | null;
   autoInstagramBusinessAccountId: string | null;
+  autoInstagramIntegrationName: string | null;
+  autoInstagramAccessToken: string | null;
   autoTelegramChannelId: string | null;
+  autoTelegramBotName: string | null;
+  autoTelegramBotToken: string | null;
   autoLinkedInAuthorUrn: string | null;
+  autoLinkedInIntegrationName: string | null;
+  autoLinkedInAccessToken: string | null;
 };
 
 @Injectable()
@@ -33,9 +41,17 @@ export class SettingsService {
     const [autopublish] = await this.prisma.$queryRaw<AutopublishSettingsRow[]>`
       SELECT
         "autoFacebookPageId",
+        "autoFacebookIntegrationName",
+        "autoFacebookAccessToken",
         "autoInstagramBusinessAccountId",
+        "autoInstagramIntegrationName",
+        "autoInstagramAccessToken",
         "autoTelegramChannelId",
-        "autoLinkedInAuthorUrn"
+        "autoTelegramBotName",
+        "autoTelegramBotToken",
+        "autoLinkedInAuthorUrn",
+        "autoLinkedInIntegrationName",
+        "autoLinkedInAccessToken"
       FROM "SiteSettings"
       WHERE "id" = ${SETTINGS_ID}
     `;
@@ -45,7 +61,32 @@ export class SettingsService {
       ORDER BY "name" ASC
     `;
 
-    return { ...settings, ...autopublish, socialResources };
+    return {
+      ...settings,
+      ...this.maskAutopublishTokens(autopublish),
+      socialResources,
+    };
+  }
+
+  async getPublic() {
+    const settings = await this.get();
+    const {
+      autoFacebookPageId,
+      autoFacebookIntegrationName,
+      autoFacebookAccessTokenMasked,
+      autoInstagramBusinessAccountId,
+      autoInstagramIntegrationName,
+      autoInstagramAccessTokenMasked,
+      autoTelegramChannelId,
+      autoTelegramBotName,
+      autoTelegramBotTokenMasked,
+      autoLinkedInAuthorUrn,
+      autoLinkedInIntegrationName,
+      autoLinkedInAccessTokenMasked,
+      ...publicSettings
+    } = settings;
+
+    return publicSettings;
   }
 
   async update(dto: UpdateSettingsDto) {
@@ -112,15 +153,34 @@ export class SettingsService {
     if (dto.autoFacebookPageId !== undefined) {
       assignments.push(Prisma.sql`"autoFacebookPageId" = ${this.nullableTrim(dto.autoFacebookPageId)}`);
     }
+    if (dto.autoFacebookIntegrationName !== undefined) {
+      assignments.push(Prisma.sql`"autoFacebookIntegrationName" = ${this.nullableTrim(dto.autoFacebookIntegrationName)}`);
+    }
+    this.addTokenAssignment(assignments, '"autoFacebookAccessToken"', dto.autoFacebookAccessToken, dto.deleteAutoFacebookAccessToken);
+
     if (dto.autoInstagramBusinessAccountId !== undefined) {
       assignments.push(Prisma.sql`"autoInstagramBusinessAccountId" = ${this.nullableTrim(dto.autoInstagramBusinessAccountId)}`);
     }
+    if (dto.autoInstagramIntegrationName !== undefined) {
+      assignments.push(Prisma.sql`"autoInstagramIntegrationName" = ${this.nullableTrim(dto.autoInstagramIntegrationName)}`);
+    }
+    this.addTokenAssignment(assignments, '"autoInstagramAccessToken"', dto.autoInstagramAccessToken, dto.deleteAutoInstagramAccessToken);
+
     if (dto.autoTelegramChannelId !== undefined) {
       assignments.push(Prisma.sql`"autoTelegramChannelId" = ${this.normalizeTelegramChannel(dto.autoTelegramChannelId)}`);
     }
+    if (dto.autoTelegramBotName !== undefined) {
+      assignments.push(Prisma.sql`"autoTelegramBotName" = ${this.nullableTrim(dto.autoTelegramBotName)}`);
+    }
+    this.addTokenAssignment(assignments, '"autoTelegramBotToken"', dto.autoTelegramBotToken, dto.deleteAutoTelegramBotToken);
+
     if (dto.autoLinkedInAuthorUrn !== undefined) {
       assignments.push(Prisma.sql`"autoLinkedInAuthorUrn" = ${this.nullableTrim(dto.autoLinkedInAuthorUrn)}`);
     }
+    if (dto.autoLinkedInIntegrationName !== undefined) {
+      assignments.push(Prisma.sql`"autoLinkedInIntegrationName" = ${this.nullableTrim(dto.autoLinkedInIntegrationName)}`);
+    }
+    this.addTokenAssignment(assignments, '"autoLinkedInAccessToken"', dto.autoLinkedInAccessToken, dto.deleteAutoLinkedInAccessToken);
 
     if (!assignments.length) {
       return;
@@ -136,6 +196,48 @@ export class SettingsService {
   private nullableTrim(value?: string | null) {
     const trimmed = value?.trim();
     return trimmed || null;
+  }
+
+  private addTokenAssignment(assignments: Prisma.Sql[], column: string, token?: string, shouldDelete?: boolean) {
+    if (shouldDelete) {
+      assignments.push(Prisma.sql`${Prisma.raw(column)} = NULL`);
+      return;
+    }
+
+    const trimmed = token?.trim();
+
+    if (trimmed) {
+      assignments.push(Prisma.sql`${Prisma.raw(column)} = ${trimmed}`);
+    }
+  }
+
+  private maskAutopublishTokens(row?: Record<string, unknown>) {
+    return {
+      autoFacebookPageId: row?.autoFacebookPageId ?? null,
+      autoFacebookIntegrationName: row?.autoFacebookIntegrationName ?? null,
+      autoFacebookAccessTokenMasked: this.maskToken(row?.autoFacebookAccessToken),
+      autoInstagramBusinessAccountId: row?.autoInstagramBusinessAccountId ?? null,
+      autoInstagramIntegrationName: row?.autoInstagramIntegrationName ?? null,
+      autoInstagramAccessTokenMasked: this.maskToken(row?.autoInstagramAccessToken),
+      autoTelegramChannelId: row?.autoTelegramChannelId ?? null,
+      autoTelegramBotName: row?.autoTelegramBotName ?? null,
+      autoTelegramBotTokenMasked: this.maskToken(row?.autoTelegramBotToken),
+      autoLinkedInAuthorUrn: row?.autoLinkedInAuthorUrn ?? null,
+      autoLinkedInIntegrationName: row?.autoLinkedInIntegrationName ?? null,
+      autoLinkedInAccessTokenMasked: this.maskToken(row?.autoLinkedInAccessToken),
+    };
+  }
+
+  private maskToken(value: unknown) {
+    if (typeof value !== 'string' || !value) {
+      return null;
+    }
+
+    if (value.length <= 10) {
+      return `${value.slice(0, 2)}...${value.slice(-2)}`;
+    }
+
+    return `${value.slice(0, 6)}...${value.slice(-4)}`;
   }
 
   private normalizeTelegramChannel(value?: string) {

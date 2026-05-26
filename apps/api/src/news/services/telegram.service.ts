@@ -16,10 +16,10 @@ export class TelegramService {
   ) {}
 
   async postNews(news: News) {
-    const token = this.config.get<string>('TELEGRAM_BOT_TOKEN');
-    const [settings] = await this.prisma.$queryRaw<Array<{ autoTelegramChannelId: string | null }>>`
-      SELECT "autoTelegramChannelId" FROM "SiteSettings" WHERE "id" = 'default'
+    const [settings] = await this.prisma.$queryRaw<Array<{ autoTelegramChannelId: string | null; autoTelegramBotToken: string | null }>>`
+      SELECT "autoTelegramChannelId", "autoTelegramBotToken" FROM "SiteSettings" WHERE "id" = 'default'
     `;
+    const token = settings?.autoTelegramBotToken || this.config.get<string>('TELEGRAM_BOT_TOKEN');
     const channelId = settings?.autoTelegramChannelId || this.config.get<string>('TELEGRAM_CHANNEL_ID');
 
     if (!token || !channelId) {

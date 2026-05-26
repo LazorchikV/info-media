@@ -12,11 +12,11 @@ export class FacebookService {
   ) {}
 
   async postNews(news: News) {
-    const [settings] = await this.prisma.$queryRaw<Array<{ autoFacebookPageId: string | null }>>`
-      SELECT "autoFacebookPageId" FROM "SiteSettings" WHERE "id" = 'default'
+    const [settings] = await this.prisma.$queryRaw<Array<{ autoFacebookPageId: string | null; autoFacebookAccessToken: string | null }>>`
+      SELECT "autoFacebookPageId", "autoFacebookAccessToken" FROM "SiteSettings" WHERE "id" = 'default'
     `;
     const pageId = settings?.autoFacebookPageId || this.config.get<string>('FACEBOOK_PAGE_ID');
-    const accessToken = this.config.get<string>('FACEBOOK_PAGE_ACCESS_TOKEN');
+    const accessToken = settings?.autoFacebookAccessToken || this.config.get<string>('FACEBOOK_PAGE_ACCESS_TOKEN');
     const graphVersion = this.config.get<string>('META_GRAPH_VERSION') || 'v25.0';
 
     if (!pageId || !accessToken) {
