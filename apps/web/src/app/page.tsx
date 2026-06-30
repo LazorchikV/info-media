@@ -1,8 +1,11 @@
 import Link from 'next/link';
+import { AdSlot } from '../components/AdSlot';
 import { NewsListWithCategoryFilter } from '../components/NewsListWithCategoryFilter';
+import { SocialIconButton } from '../components/SocialIconButton';
 import { publicFetch } from '../lib/api';
-import { getLocalizedNews } from '../lib/news-i18n';
-import type { News, NewsCategory } from '../types';
+import { createTranslator, getMessages } from '../lib/i18n';
+import { getReaderSocialResources, getSocialIconKind } from '../lib/social-resources';
+import type { News, NewsCategory, SiteSettings } from '../types';
 
 async function getNews() {
   try {
@@ -20,64 +23,50 @@ async function getCategories() {
   }
 }
 
+async function getSettings() {
+  try {
+    return await publicFetch<SiteSettings>('/settings/public');
+  } catch {
+    return null;
+  }
+}
+
 export default async function HomePage() {
-  const [news, categories] = await Promise.all([getNews(), getCategories()]);
-  const featured = news[0];
-  const localizedFeatured = featured ? getLocalizedNews(featured, 'uk') : null;
+  const [news, categories, settings, messages] = await Promise.all([getNews(), getCategories(), getSettings(), getMessages('uk')]);
+  const t = createTranslator(messages);
+  const socialResources = getReaderSocialResources(settings);
 
   return (
     <div className="container page">
-      <section className="home-hero">
-        <div className="hero-copy">
-          <div className="hero-logo-row">
-            <div className="hero-logo-wrap">
-              <img src="/images/yevhen-info-media-logo.jpg" alt="Євген Інфо Медіа" className="hero-logo" />
-            </div>
-            <span className="hero-line" aria-hidden="true" />
+      <div className="hero-layout">
+        <section className="hero">
+          <img src="/images/yevhen-info-media-logo.jpg" alt={t('common.brand')} className="hero-logo" />
+          <span className="pill">{t('home.pill')}</span>
+          <h1>{t('common.brand')}</h1>
+          <p>{t('home.description')}</p>
+          <div className="actions-row" style={{ marginTop: 22 }}>
+            <Link href="/report" className="button">{t('home.reportButton')}</Link>
+            <Link href="#latest-news" className="button secondary">{t('home.latestButton')}</Link>
           </div>
-          <span className="section-kicker">Онлайн-видання</span>
-          <h1>Новини, які важливі для України та громади</h1>
-          <p>
-            Євген Інфо Медіа — сучасне онлайн-видання з українською та англійською версією, повідомленнями від читачів,
-            медіаматеріалами та публікаціями у Telegram, Facebook та Instagram.
-          </p>
-          <div className="actions-row">
-            <Link href="#news" className="button">
-              Читати новини
-            </Link>
-            <Link href="/report" className="button accent">
-              Повідомити новину
-            </Link>
-            <Link href="/en" className="button secondary">
-              English version
-            </Link>
-          </div>
-        </div>
+        </section>
 
-        <aside className="hero-feature">
-          <div className="hero-feature-visual">
-            <img src={featured?.imageUrl || '/images/yevhen-info-media-logo.jpg'} alt="" />
+        <aside className="reader-sidebar">
+          <h2>{t('home.readerTitle')}</h2>
+          <p>{t('home.readerText')}</p>
+          <div className="actions-row">
+            {socialResources.map((resource) => (
+              <SocialIconButton key={resource.type} kind={getSocialIconKind(resource.type)} href={resource.url || undefined} title={resource.name} />
+            ))}
+            <SocialIconButton kind="copy" href="/" title={t('common.copyLink')} />
           </div>
-          <div className="hero-feature-body">
-            <span className="pill">Головна новина</span>
-            <h2>{localizedFeatured?.title || 'Ветеранський медіапроєкт запускає нову інформаційну платформу'}</h2>
-            <p>{localizedFeatured?.excerpt || 'Матеріали редакції, повідомлення читачів та мультимедійні новини в одному місці.'}</p>
-            {featured && (
-              <Link className="button secondary" href={`/news/${featured.slug}`}>
-                Переглянути →
-              </Link>
-            )}
+          <div className="grid" style={{ marginTop: 38 }}>
+            <AdSlot title={t('ads.sidebar')} settingKey="adSidebarTitle" />
+            <AdSlot title={t('ads.social')} />
           </div>
         </aside>
-      </section>
-
-      <div id="news">
-        {news.length > 0 ? (
-          <NewsListWithCategoryFilter news={news} categories={categories} lang="uk" />
-        ) : (
-          <div className="card empty-state">Новин поки немає або API не запущений.</div>
-        )}
       </div>
+
+      {news.length > 0 ? <NewsListWithCategoryFilter news={news} categories={categories} lang="uk" /> : <div className="card empty-state" style={{ marginTop: 34 }}>{t('home.empty')}</div>}
     </div>
   );
 }

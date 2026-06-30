@@ -24,6 +24,13 @@ enum ReportStatus {
   REJECTED
 }
 
+enum SocialResourceType {
+  FACEBOOK
+  INSTAGRAM
+  TELEGRAM
+  LINKEDIN
+}
+
 model User {
   id           String       @id @default(cuid())
   email        String       @unique
@@ -43,6 +50,10 @@ model News {
   titleEn          String?
   excerptUk        String?
   excerptEn        String?
+  metaTitleUk      String?
+  metaTitleEn      String?
+  metaDescriptionUk String?
+  metaDescriptionEn String?
   contentUk        String     @db.Text
   contentEn        String?    @db.Text
   imageUrl         String?
@@ -55,6 +66,7 @@ model News {
   fbPostId         String?
   tgMessageId      String?
   instagramMediaId String?
+  linkedinPostId   String?
   createdAt        DateTime   @default(now())
   updatedAt        DateTime   @updatedAt
 
@@ -79,4 +91,42 @@ model NewsReport {
   updatedAt    DateTime     @updatedAt
 
   @@index([status, createdAt])
+}
+
+model SiteSettings {
+  id                  String   @id @default("default")
+  editorialName       String   @default("Євген Інфо Медіа")
+  contactEmail        String?
+  contactPhone        String?
+  address             String?
+  contacts            String?  @db.Text
+  publicOfferText     String?  @db.Text
+  adsEnabled          Boolean  @default(true)
+  adSidebarTitle      String   @default("Боковий банер")
+  adInFeedTitle       String   @default("In-feed реклама між новинами")
+  adArticleTitle      String   @default("In-article рекламний блок")
+  paidAdsInfo         String?  @db.Text
+  autoFacebookPageId  String?
+  autoFacebookIntegrationName String?
+  autoFacebookAccessToken String? @db.Text
+  autoInstagramBusinessAccountId String?
+  autoInstagramIntegrationName String?
+  autoInstagramAccessToken String? @db.Text
+  autoTelegramChannelId String?
+  autoTelegramBotName String?
+  autoTelegramBotToken String? @db.Text
+  autoLinkedInAuthorUrn String?
+  autoLinkedInIntegrationName String?
+  autoLinkedInAccessToken String? @db.Text
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model SocialResource {
+  id        String             @id @default(cuid())
+  type      SocialResourceType @unique
+  name      String
+  url       String?
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
 }

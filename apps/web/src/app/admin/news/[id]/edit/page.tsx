@@ -5,20 +5,18 @@ import { NewsEditor } from '../../../../../components/NewsEditor';
 
 export default async function EditNewsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-
   return (
     <AdminGuard>
-      <AdminShell
-        title="Редагувати новину"
-        description="Оновлення тексту, медіа, статусу та мовних версій матеріалу."
-        action={
-          <Link href="/admin/news" className="button secondary">
-            ← Назад
-          </Link>
-        }
-      >
-        <NewsEditor id={id} />
-      </AdminShell>
+      <div className="container page">
+        <AdminShell>
+          <Link href="/admin/news" className="button secondary small">← Назад</Link>
+          <h1 className="page-title" style={{ marginTop: 22 }}>Редагувати новину</h1>
+          <p className="lead">Контент + SEO + автопублікація. Медіа можна вставляти прямо всередині тексту.</p>
+          <div style={{ marginTop: 44 }}>
+            <NewsEditor id={id} />
+          </div>
+        </AdminShell>
+      </div>
     </AdminGuard>
   );
 }

@@ -6,25 +6,12 @@ import { AdminShell } from '../../../components/AdminShell';
 import { apiFetch } from '../../../lib/api';
 import type { PaginatedUsersResponse, Role, User } from '../../../types';
 
-type UserForm = {
-  email: string;
-  password: string;
-  name: string;
-  role: Role;
-};
-
-const emptyForm: UserForm = {
-  email: '',
-  password: '',
-  name: '',
-  role: 'USER',
-};
-
+const emptyForm = { email: '', password: '', name: '', role: 'USER' as Role };
 const PAGE_SIZE_OPTIONS = [25, 50, 100] as const;
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<User[]>([]);
-  const [form, setForm] = useState<UserForm>(emptyForm);
+  const [form, setForm] = useState(emptyForm);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [total, setTotal] = useState(0);
@@ -37,14 +24,9 @@ export default function AdminUsersPage() {
   async function load(nextPage = page, nextPageSize = pageSize) {
     setLoading(true);
     setError('');
-
     try {
       const data = await apiFetch<PaginatedUsersResponse>(`/admin/users?page=${nextPage}&limit=${nextPageSize}`);
-      setUsers(data.items);
-      setPage(data.page);
-      setPageSize(data.limit);
-      setTotal(data.total);
-      setTotalPages(data.totalPages);
+      setUsers(data.items); setPage(data.page); setPageSize(data.limit); setTotal(data.total); setTotalPages(data.totalPages);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Не вдалося завантажити користувачів');
     } finally {
@@ -52,30 +34,14 @@ export default function AdminUsersPage() {
     }
   }
 
-  useEffect(() => {
-    load();
-  }, [page, pageSize]);
+  useEffect(() => { load(); }, [page, pageSize]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setMessage('');
-    setError('');
-    setSaving(true);
-
+    setMessage(''); setError(''); setSaving(true);
     try {
-      await apiFetch('/admin/users', {
-        method: 'POST',
-        body: JSON.stringify({
-          email: form.email,
-          password: form.password,
-          name: form.name || undefined,
-          role: form.role,
-        }),
-      });
-      setForm(emptyForm);
-      setMessage('Користувача створено');
-      setPage(1);
-      await load(1, pageSize);
+      await apiFetch('/admin/users', { method: 'POST', body: JSON.stringify({ ...form, name: form.name || undefined }) });
+      setForm(emptyForm); setMessage('Користувача створено'); setPage(1); await load(1, pageSize);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Не вдалося створити користувача');
     } finally {
@@ -84,14 +50,8 @@ export default function AdminUsersPage() {
   }
 
   async function changeRole(id: string, role: Role) {
-    setMessage('');
-    setError('');
-
     try {
-      await apiFetch(`/admin/users/${id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ role }),
-      });
+      await apiFetch(`/admin/users/${id}`, { method: 'PATCH', body: JSON.stringify({ role }) });
       setMessage('Роль користувача оновлено');
       await load();
     } catch (err) {
@@ -101,10 +61,6 @@ export default function AdminUsersPage() {
 
   async function removeUser(id: string) {
     if (!window.confirm('Видалити користувача?')) return;
-
-    setMessage('');
-    setError('');
-
     try {
       await apiFetch(`/admin/users/${id}`, { method: 'DELETE' });
       setMessage('Користувача видалено');
@@ -116,110 +72,51 @@ export default function AdminUsersPage() {
 
   return (
     <AdminGuard>
-      <AdminShell title="Користувачі" description="Адміністратор може створити нового користувача або нового адміністратора.">
-        {message && <p className="alert success">{message}</p>}
-        {error && <p className="alert error">{error}</p>}
+      <div className="container page">
+        <AdminShell>
+          <h1 className="page-title">Користувачі</h1>
+          <p className="lead">Адміністратор може створити нового користувача або адміністратора та змінювати ролі.</p>
+          {message && <p className="alert success">{message}</p>}
+          {error && <p className="alert error">{error}</p>}
 
-        <form className="card form-card" onSubmit={onSubmit}>
-          <h2>Додати користувача</h2>
-          <div className="grid two">
-            <label>
-              Email
-              <input type="email" value={form.email} onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))} required />
-            </label>
-            <label>
-              Пароль
-              <input type="password" value={form.password} onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))} required minLength={6} />
-            </label>
-          </div>
-          <div className="grid two">
-            <label>
-              Ім’я
-              <input value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} />
-            </label>
-            <label>
-              Роль
-              <select value={form.role} onChange={(event) => setForm((current) => ({ ...current, role: event.target.value as Role }))}>
-                <option value="USER">USER</option>
-                <option value="ADMIN">ADMIN</option>
-              </select>
-            </label>
-          </div>
-          <button className="button" type="submit" disabled={saving}>
-            {saving ? 'Створення...' : 'Створити'}
-          </button>
-        </form>
-
-        {loading ? (
-          <p>Завантаження...</p>
-        ) : (
-          <div className="card table-card users-table">
-            <div className="pagination-bar">
-              <div className="pagination-info">
-                {total > 0 ? `Сторінка ${page} з ${totalPages}. Усього: ${total}` : 'Користувачів немає'}
-              </div>
-              <div className="pagination-actions">
-                <label className="pagination-size">
-                  На сторінці
-                  <select
-                    className="toolbar-select"
-                    value={pageSize}
-                    onChange={(event) => {
-                      setPage(1);
-                      setPageSize(Number(event.target.value));
-                    }}
-                  >
-                    {PAGE_SIZE_OPTIONS.map((option) => (
-                      <option key={option} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <button className="button secondary small" type="button" disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>
-                  Назад
-                </button>
-                <button className="button secondary small" type="button" disabled={page >= totalPages} onClick={() => setPage((current) => Math.min(totalPages, current + 1))}>
-                  Вперед
-                </button>
-              </div>
+          <form className="form-card" onSubmit={onSubmit} style={{ marginTop: 42 }}>
+            <h2>Додати користувача</h2>
+            <div className="grid two">
+              <label>Email<input type="email" value={form.email} onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))} required /></label>
+              <label>Пароль<input type="password" value={form.password} onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))} required minLength={6} /></label>
             </div>
-            <table>
-              <thead>
-                <tr>
-                  <th>Email</th>
-                  <th>Ім’я</th>
-                  <th>Роль</th>
-                  <th>Створено</th>
-                  <th>Дії</th>
-                </tr>
-              </thead>
-              <tbody>
-                {users.map((user) => (
+            <div className="grid two">
+              <label>Ім'я<input value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} /></label>
+              <label>Роль<select value={form.role} onChange={(event) => setForm((current) => ({ ...current, role: event.target.value as Role }))}><option value="USER">USER</option><option value="ADMIN">ADMIN</option></select></label>
+            </div>
+            <button className="button" type="submit" disabled={saving}>{saving ? 'Створення...' : 'Створити'}</button>
+          </form>
+
+          {loading ? <p>Завантаження...</p> : (
+            <div className="table-card" style={{ marginTop: 46 }}>
+              <div className="pagination-bar">
+                <div>{total > 0 ? `Сторінка ${page} з ${totalPages}. Усього: ${total}` : 'Користувачів немає'}</div>
+                <div className="pagination-actions">
+                  <label className="pagination-size">На сторінці<select className="toolbar-select" value={pageSize} onChange={(event) => { setPage(1); setPageSize(Number(event.target.value)); }}>{PAGE_SIZE_OPTIONS.map((option) => <option key={option} value={option}>{option}</option>)}</select></label>
+                  <button className="button secondary small" type="button" disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>Назад</button>
+                  <button className="button secondary small" type="button" disabled={page >= totalPages} onClick={() => setPage((current) => Math.min(totalPages, current + 1))}>Вперед</button>
+                </div>
+              </div>
+              <table>
+                <thead><tr><th>Email</th><th>Ім'я</th><th>Роль</th><th>Створено</th><th>Дії</th></tr></thead>
+                <tbody>{users.map((user) => (
                   <tr key={user.id}>
-                    <td>{user.email}</td>
-                    <td>{user.name || '—'}</td>
-                    <td>
-                      <select value={user.role} onChange={(event) => changeRole(user.id, event.target.value as Role)}>
-                        <option value="USER">USER</option>
-                        <option value="ADMIN">ADMIN</option>
-                      </select>
-                    </td>
-                    <td>{new Date(user.createdAt).toLocaleString('uk-UA')}</td>
-                    <td>
-                      <button className="button danger small" type="button" onClick={() => removeUser(user.id)}>
-                        Видалити
-                      </button>
-                    </td>
+                    <td>{user.email}</td><td>{user.name || '—'}</td>
+                    <td><select value={user.role} onChange={(event) => changeRole(user.id, event.target.value as Role)}><option value="USER">USER</option><option value="ADMIN">ADMIN</option></select></td>
+                    <td>{new Date(user.createdAt).toLocaleDateString('uk-UA')}</td>
+                    <td><button className="button danger small" type="button" onClick={() => removeUser(user.id)}>Видалити</button></td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-            {users.length === 0 && <div className="empty-state">Користувачів ще немає.</div>}
-          </div>
-        )}
-      </AdminShell>
+                ))}</tbody>
+              </table>
+            </div>
+          )}
+        </AdminShell>
+      </div>
     </AdminGuard>
   );
 }
-

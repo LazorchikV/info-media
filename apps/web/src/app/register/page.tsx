@@ -6,10 +6,15 @@ import { FormEvent, useState } from 'react';
 import { GoogleSignInButton } from '../../components/GoogleSignInButton';
 import { apiFetch } from '../../lib/api';
 import { saveAuth } from '../../lib/auth';
+import { getLocalePrefixFromPathname } from '../../lib/i18n';
+import { useI18n } from '../../lib/use-i18n';
 import type { AuthResponse } from '../../types';
 
 export default function RegisterPage() {
   const router = useRouter();
+  const pathname = typeof window !== 'undefined' ? window.location.pathname : '/';
+  const langPrefix = getLocalePrefixFromPathname(pathname);
+  const { t } = useI18n();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -27,10 +32,10 @@ export default function RegisterPage() {
         body: JSON.stringify({ email, password, name: name || undefined }),
       });
       saveAuth(auth);
-      router.push('/profile');
+      router.push(`${langPrefix}/profile`);
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Не вдалося зареєструватися');
+      setError(err instanceof Error ? err.message : t('auth.registerError'));
     } finally {
       setLoading(false);
     }
@@ -38,34 +43,34 @@ export default function RegisterPage() {
 
   return (
     <div className="container page">
-      <h1 className="page-title">Реєстрація</h1>
+      <h1 className="page-title">{t('auth.registerTitle')}</h1>
       <form className="card form-card" onSubmit={onSubmit}>
         {error && <p className="alert error">{error}</p>}
 
         <label>
-          Ім’я
+          {t('common.name')}
           <input value={name} onChange={(event) => setName(event.target.value)} />
         </label>
 
         <label>
-          Email
+          {t('common.email')}
           <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
         </label>
 
         <label>
-          Пароль
+          {t('common.password')}
           <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={6} />
         </label>
 
         <button className="button" disabled={loading} type="submit">
-          {loading ? 'Створення...' : 'Створити акаунт'}
+          {loading ? t('auth.creating') : t('auth.createAccount')}
         </button>
 
-        <div className="auth-divider">або</div>
+        <div className="auth-divider">{t('common.or')}</div>
         <GoogleSignInButton mode="register" onError={setError} />
 
         <p>
-          Вже є акаунт? <Link href="/login">Увійти</Link>
+          {t('auth.hasAccount')} <Link href={`${langPrefix}/login`}>{t('auth.loginTitle')}</Link>
         </p>
       </form>
     </div>

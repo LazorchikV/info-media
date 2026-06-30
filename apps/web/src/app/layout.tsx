@@ -5,7 +5,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Євген Інфо Медіа',
-  description: 'Українське онлайн-видання з новинами, повідомленнями читачів та соціальними публікаціями',
+  description: 'Український новинний портал з англійською версією, читацькими повідомленнями та редакційною публікацією.',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -14,7 +14,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <Navbar />
         <main>{children}</main>
-        <Footer />
+        <div className="container">
+          <Footer />
+        </div>
       </body>
     </html>
   );

@@ -4,10 +4,15 @@ import { useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { apiFetch } from '../../lib/api';
 import { logout, updateStoredUser } from '../../lib/auth';
+import { getLocalePrefixFromPathname } from '../../lib/i18n';
+import { useI18n } from '../../lib/use-i18n';
 import type { User } from '../../types';
 
 export default function ProfilePage() {
   const router = useRouter();
+  const pathname = typeof window !== 'undefined' ? window.location.pathname : '/';
+  const langPrefix = getLocalePrefixFromPathname(pathname);
+  const { t } = useI18n();
   const [user, setUser] = useState<User | null>(null);
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
@@ -16,37 +21,23 @@ export default function ProfilePage() {
 
   const inviteLink = useMemo(() => {
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000');
-    return user ? `${siteUrl}/register?ref=${encodeURIComponent(user.id)}` : `${siteUrl}/register`;
-  }, [user]);
+    return user ? `${siteUrl}${langPrefix}/register?ref=${encodeURIComponent(user.id)}` : `${siteUrl}${langPrefix}/register`;
+  }, [langPrefix, user]);
 
   useEffect(() => {
     apiFetch<User>('/auth/me')
-      .then((me) => {
-        setUser(me);
-        setName(me.name || '');
-        updateStoredUser(me);
-      })
-      .catch(() => {
-        logout();
-        router.replace('/login');
-      });
-  }, [router]);
+      .then((me) => { setUser(me); setName(me.name || ''); updateStoredUser(me); })
+      .catch(() => { logout(); router.replace(`${langPrefix}/login`); });
+  }, [langPrefix, router]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setMessage('');
-    setError('');
-
+    setMessage(''); setError('');
     try {
-      const updated = await apiFetch<User>('/users/me', {
-        method: 'PATCH',
-        body: JSON.stringify({ name }),
-      });
-      setUser(updated);
-      updateStoredUser(updated);
-      setMessage('Профіль оновлено');
+      const updated = await apiFetch<User>('/users/me', { method: 'PATCH', body: JSON.stringify({ name }) });
+      setUser(updated); updateStoredUser(updated); setMessage(t('profile.updated'));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Не вдалося оновити профіль');
+      setError(err instanceof Error ? err.message : t('profile.updateError'));
     }
   }
 
@@ -56,48 +47,32 @@ export default function ProfilePage() {
     window.setTimeout(() => setCopied(false), 2000);
   }
 
-  if (!user) {
-    return <div className="container page">Завантаження...</div>;
-  }
+  if (!user) return <div className="container page">{t('common.loading')}</div>;
 
   return (
     <div className="container page">
-      <h1 className="page-title">Профіль</h1>
+      <div className="actions-row page-actions">
+        <h1 className="page-title">{t('profile.title')}</h1>
+        <div className="actions-row">
+          <a className="button secondary" href={`${langPrefix}/profile/reports`}>{t('profile.reportedNews')}</a>
+          <a className="button" href={`${langPrefix}/profile/reports`}>{t('profile.reportNews')}</a>
+        </div>
+      </div>
       <div className="profile-grid">
-        <form className="card form-card" onSubmit={onSubmit}>
+        <form className="form-card" onSubmit={onSubmit}>
           {message && <p className="alert success">{message}</p>}
           {error && <p className="alert error">{error}</p>}
-
-          <label>
-            Email
-            <input value={user.email} disabled />
-          </label>
-
-          <label>
-            Роль
-            <input value={user.role} disabled />
-          </label>
-
-          <label>
-            Ім’я
-            <input value={name} onChange={(event) => setName(event.target.value)} />
-          </label>
-
-          <button className="button" type="submit">
-            Зберегти
-          </button>
+          <label>{t('common.email')}<input value={user.email} disabled /></label>
+          <label>{t('profile.role')}<input value={user.role} disabled /></label>
+          <label>{t('common.name')}<input value={name} onChange={(event) => setName(event.target.value)} /></label>
+          <button className="button" type="submit">{t('profile.save')}</button>
         </form>
-
-        <div className="card form-card invite-card">
-          <h2>Запросити користувача</h2>
-          <p>
-            Скопіюйте посилання та надішліть людині. Після переходу вона зможе зареєструватися на сайті.
-          </p>
+        <section className="form-card invite-card">
+          <h2>{t('profile.inviteTitle')}</h2>
+          <p>{t('profile.inviteText')}</p>
           <input value={inviteLink} readOnly />
-          <button className="button secondary" type="button" onClick={copyInviteLink}>
-            {copied ? 'Скопійовано' : 'Скопіювати лінк запрошення'}
-          </button>
-        </div>
+          <button className="button" type="button" onClick={copyInviteLink}>{copied ? t('profile.copied') : t('profile.copyInvite')}</button>
+        </section>
       </div>
     </div>
   );

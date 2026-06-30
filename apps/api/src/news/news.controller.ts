@@ -40,6 +40,11 @@ export class AdminNewsController {
     return this.news.listAdmin();
   }
 
+  @Get('stats')
+  getStats() {
+    return this.news.getAdminStats();
+  }
+
   @Get(':id')
   findAdminById(@Param('id') id: string) {
     return this.news.findAdminById(id);
@@ -78,5 +83,10 @@ export class AdminNewsController {
   @Post(':id/post-instagram')
   postInstagram(@Param('id') id: string) {
     return this.news.postToInstagram(id);
+  }
+
+  @Post(':id/post-linkedin')
+  postLinkedIn(@Param('id') id: string) {
+    return this.news.postToLinkedIn(id);
   }
 }

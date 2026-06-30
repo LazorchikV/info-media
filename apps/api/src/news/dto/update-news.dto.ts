@@ -25,6 +25,31 @@ export class UpdateNewsDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(120)
+  slug?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(220)
+  metaTitleUk?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(220)
+  metaTitleEn?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(320)
+  metaDescriptionUk?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(320)
+  metaDescriptionEn?: string;
+
+  @IsOptional()
+  @IsString()
   @MinLength(10)
   contentUk?: string;
 

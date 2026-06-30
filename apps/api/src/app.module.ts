@@ -9,6 +9,7 @@ import { MediaModule } from './media/media.module';
 import { NewsModule } from './news/news.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ReportsModule } from './reports/reports.module';
+import { SettingsModule } from './settings/settings.module';
 import { UsersModule } from './users/users.module';
 
 @Module({
@@ -23,6 +24,7 @@ import { UsersModule } from './users/users.module';
     NewsModule,
     ReportsModule,
     MediaModule,
+    SettingsModule,
   ],
   controllers: [AppController],
   providers: [
